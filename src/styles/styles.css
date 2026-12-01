@@ -1522,6 +1522,10 @@ header {
   color: var(--c-muted);
 }
 
+.bday-program-more {
+  margin-top: 12px;
+}
+
 .bday-actions {
   display: flex;
   flex-wrap: wrap;

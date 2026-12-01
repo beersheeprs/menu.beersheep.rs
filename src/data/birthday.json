@@ -1,8 +1,10 @@
 {
-    "date": null,
-    "start": null,
-    "end": null,
-    "age": null,
+    "date": "2026-12-26",
+    "start": "20:00",
+    "end": "01:00",
+    "age": 1,
     "announceDays": 5,
-    "program": []
+    "program": [
+        { "text": "DJ set inside", "text_sr": "DJ сет унутра" }
+    ]
 }

@@ -56,6 +56,7 @@
                             <li><% if (item.time) { %><span class="bday-program-time"><%= item.time %></span><% } %><span><%= item.text %></span></li>
                         <% }) %>
                     </ul>
+                    <p class="bday-program-soon bday-program-more"><%= t('birthday.programMore') %></p>
                 <% } else { %>
                     <p class="bday-program-soon"><%= t('birthday.programSoon') %></p>
                 <% } %>
