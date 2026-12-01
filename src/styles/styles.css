@@ -1414,32 +1414,19 @@ header {
   overflow: hidden;
 }
 
-/* The age badge over the BeerSheep sheep: the sheep is a faint mask in the text colour, so it
-   follows light/dark; wider than the badge, so its head and tail show on either side */
-.bday-mark {
-  position: relative;
-  display: inline-block;
-  margin: 40px 0 36px;
-}
-
-.bday-sheep {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 340px;
-  aspect-ratio: 383 / 277;
-  /* A bit left of centre: the woolly body is heavier than the head, so centred it looks off */
-  transform: translate(-57%, -52%);
+/* /birthday/ background: small BeerSheep sheep at random sizes and angles
+   (src/assets/birthday-pattern.svg, from design/birthday/make_pattern.py), a mask in the text
+   colour, so it follows light/dark; fixed behind everything, the cards stay solid on top */
+.bday-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background-color: var(--c-ink);
-  opacity: 0.13;
-  -webkit-mask: url("/birthday-sheep.svg") center / contain no-repeat;
-  mask: url("/birthday-sheep.svg") center / contain no-repeat;
+  opacity: 0.06;
+  -webkit-mask: url("/birthday-pattern.svg") 0 0 / 640px 640px repeat;
+  mask: url("/birthday-pattern.svg") 0 0 / 640px 640px repeat;
   pointer-events: none;
-}
-
-.bday-mark .bday-badge {
-  position: relative;
-  margin-bottom: 0;
 }
 
 .bday-hero .bunting {
@@ -1636,10 +1623,6 @@ header {
   .bday-badge {
     width: 120px;
     height: 120px;
-  }
-
-  .bday-sheep {
-    width: 270px;
   }
 
   .bday-badge-age {

@@ -14,7 +14,8 @@
     <meta property="og:updated_time" content="<%= buildDate.toISOString() %>" />
 </head>
 
-<body>
+<%# A faint pattern of BeerSheep sheep behind the page (styles.css .bday-body) %>
+<body class="bday-body">
     <%- iconSprite %>
     <div class="container">
         <%- include('partials/header', {pageType}) %>
@@ -22,14 +23,9 @@
         <main class="bday-page" data-bday data-date="<%= birthday.date %>" data-from="<%= birthday.fromIso %>" data-until="<%= birthday.untilIso %>">
             <section class="bday-hero">
                 <div class="bunting" aria-hidden="true"></div>
-                <%# The age badge over the BeerSheep sheep (design/birthday/beersheep-sheep.svg): a faint
-                    CSS mask in the text colour behind the circle %>
-                <div class="bday-mark">
-                    <div class="bday-sheep" aria-hidden="true"></div>
-                    <div class="bday-badge" aria-hidden="true">
-                        <span class="bday-badge-age"><%= birthday.age %></span>
-                        <span class="bday-badge-label"><%= birthday.years %></span>
-                    </div>
+                <div class="bday-badge" aria-hidden="true">
+                    <span class="bday-badge-age"><%= birthday.age %></span>
+                    <span class="bday-badge-label"><%= birthday.years %></span>
                 </div>
                 <p class="bday-eyebrow"><%= t('birthday.eyebrow') %></p>
                 <p class="bday-lead"><%= t('birthday.lead', birthday.vars) %></p>
