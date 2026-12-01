@@ -17,6 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SHEEP = (ROOT / 'design/birthday/sheep-mask.svg').read_text()
 W, H = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', SHEEP).groups())
 PATHS = re.search(r'<svg[^>]*>(.*)</svg>', SHEEP, re.S).group(1)
+# Whole-number coordinates: the sheep is drawn at most ~135 px wide (a third of its 383-unit
+# viewBox), so rounding moves points by under half a pixel and saves a third of the file
+PATHS = re.sub(r'-?\d+\.\d+', lambda m: str(round(float(m.group()))), PATHS)
+PATHS = re.sub(r' (-)', r'\1', PATHS)
 
 TILE = 960
 COUNT = 26
