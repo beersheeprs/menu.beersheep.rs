@@ -1,0 +1,14 @@
+<%# Birthday banner on the garden menus. Rendered hidden before the campaign starts; the script
+    re-checks the window in the browser (a page can be days old) and fills in the countdown. %>
+<aside class="bday-banner" aria-label="<%= t('birthday.banner', birthday.vars) %>" data-bday data-date="<%= birthday.date %>" data-from="<%= birthday.fromIso %>" data-until="<%= birthday.untilIso %>"<% if (!birthday.bannerShown) { %> hidden<% } %>>
+    <div class="bunting" aria-hidden="true"></div>
+    <div class="bday-banner-body">
+        <span class="bday-banner-icon"><%- icon('cake-candles') %></span>
+        <p class="bday-banner-text">
+            <strong><%= t('birthday.banner', birthday.vars) %></strong>
+            <span><span class="bday-countdown"></span><%= t('birthday.bannerWhen', birthday.vars) %></span>
+        </p>
+        <a class="bday-button" href="<%= base %>/birthday/"><%= t('birthday.bannerLink') %> <span aria-hidden="true">→</span></a>
+    </div>
+</aside>
+<%- include('birthday-script') %>

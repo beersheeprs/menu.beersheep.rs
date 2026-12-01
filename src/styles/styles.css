@@ -1260,3 +1260,310 @@ header {
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
+/* Garden birthday (src/data/birthday.json): banner on the garden menus + /birthday/ page.
+   Flag colours are fixed (they read on both palettes); everything else uses the --c-* variables. */
+:root {
+  --c-party: #e8a838;           /* amber: badge, countdown */
+  --c-party-ink: #f0b54a;
+}
+
+:root[data-theme="light"] {
+  --c-party: #e8a838;
+  --c-party-ink: #a05e00;
+}
+
+.bunting {
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26' viewBox='0 0 160 26'%3E%3Cpath d='M0 3 Q80 9 160 3' fill='none' stroke='%23999' stroke-width='1.2'/%3E%3Cpath d='M8 4.1 L28 5.2 L17 22Z' fill='%234dac68'/%3E%3Cpath d='M48 5.8 L68 6.4 L57.5 24Z' fill='%23e8a838'/%3E%3Cpath d='M92 6.4 L112 5.8 L102.5 24Z' fill='%23e2725b'/%3E%3Cpath d='M132 5.2 L152 4.1 L143 22Z' fill='%235b8fd9'/%3E%3C/svg%3E") repeat-x center top / 160px 26px;
+}
+
+.bday-banner {
+  margin: -10px 0 25px;
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--c-shadow);
+}
+
+.bday-banner[hidden] {
+  display: none;
+}
+
+.bday-banner-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 20px 16px;
+}
+
+.bday-banner-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--c-party);
+  color: #231f20;
+  font-size: 1.4rem;
+}
+
+.bday-banner.is-today .bday-banner-icon {
+  animation: bday-wiggle 2.4s ease-in-out infinite;
+}
+
+.bday-banner-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.bday-banner-text strong {
+  color: var(--c-ink);
+  font-size: 1.15rem;
+}
+
+.bday-banner-text span {
+  color: var(--c-muted);
+}
+
+.bday-countdown {
+  color: var(--c-party-ink);
+  font-weight: 700;
+}
+
+.bday-banner .bday-countdown:not(:empty)::after {
+  content: " · ";
+  color: var(--c-muted);
+  font-weight: 400;
+}
+
+.bday-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background-color: var(--c-accent-bg);
+  color: var(--c-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.bday-button:hover {
+  background-color: var(--c-accent-bg-hover);
+}
+
+.bday-button:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+.bday-button-ghost {
+  background-color: transparent;
+  color: var(--c-accent);
+  box-shadow: inset 0 0 0 2px var(--c-accent);
+}
+
+.bday-button-ghost:hover {
+  background-color: var(--c-hover);
+}
+
+@keyframes bday-wiggle {
+  0%, 80%, 100% { transform: rotate(0); }
+  85% { transform: rotate(-12deg); }
+  90% { transform: rotate(10deg); }
+  95% { transform: rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bday-banner.is-today .bday-banner-icon {
+    animation: none;
+  }
+}
+
+/* /birthday/ */
+.bday-page {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.bday-hero {
+  text-align: center;
+  padding: 0 20px 32px;
+  border-radius: 16px;
+  /* Confetti */
+  background:
+    radial-gradient(circle at 12% 30%, #4dac68 0 4px, transparent 5px),
+    radial-gradient(circle at 85% 22%, #e8a838 0 5px, transparent 6px),
+    radial-gradient(circle at 94% 82%, #e2725b 0 4px, transparent 5px),
+    radial-gradient(circle at 5% 88%, #5b8fd9 0 5px, transparent 6px),
+    radial-gradient(circle at 92% 50%, #4dac68 0 3px, transparent 4px),
+    radial-gradient(circle at 6% 55%, #e8a838 0 3px, transparent 4px),
+    var(--c-surface);
+  border: 1px solid var(--c-line);
+  overflow: hidden;
+}
+
+.bday-hero .bunting {
+  margin: 0 -20px 24px;
+}
+
+.bday-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-color: var(--c-party);
+  color: #231f20;
+  box-shadow: 0 0 0 6px var(--c-surface), 0 0 0 9px var(--c-party);
+  margin-bottom: 22px;
+}
+
+.bday-badge-age {
+  font-size: 4.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.bday-badge-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.bday-eyebrow {
+  color: var(--c-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+.bday-lead {
+  max-width: 34rem;
+  margin: 0 auto;
+  font-size: 1.15rem;
+  color: var(--c-text);
+}
+
+.bday-countdown-big {
+  margin-top: 14px;
+  font-size: 1.6rem;
+}
+
+.bday-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.bday-fact {
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  padding: 16px 20px;
+}
+
+.bday-fact dt {
+  color: var(--c-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.bday-fact dd {
+  color: var(--c-ink);
+  font-size: 1.05rem;
+}
+
+.bday-fact a {
+  color: var(--c-accent);
+  font-size: 0.95rem;
+}
+
+.bday-program-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.bday-program-list li {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 10px;
+}
+
+.bday-program-time {
+  flex: none;
+  min-width: 3.5em;
+  color: var(--c-party-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bday-program-soon {
+  color: var(--c-muted);
+}
+
+.bday-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 32px 0 8px;
+}
+
+@media (max-width: 600px) {
+  .bday-banner-body {
+    flex-wrap: wrap;
+    padding: 4px 16px 14px;
+    gap: 12px;
+  }
+
+  .bday-banner-text {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .bday-banner .bday-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .bday-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .bday-badge {
+    width: 120px;
+    height: 120px;
+  }
+
+  .bday-badge-age {
+    font-size: 3.6rem;
+  }
+}
+
+@media print {
+  .bday-banner,
+  .bunting,
+  .bday-actions {
+    display: none !important;
+  }
+}

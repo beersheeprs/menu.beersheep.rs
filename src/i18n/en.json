@@ -67,6 +67,46 @@
         },
         "serving": "{volume} serving"
     },
+    "birthday": {
+        "title": "Beersheep Garden's {ordinal} Birthday Party",
+        "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden. You're invited!",
+        "h1": "Beersheep Garden turns {age}!",
+        "eyebrow": "Birthday party · You're invited",
+        "lead": "It's our {ordinal} birthday, and we'd love to celebrate it with you: great beer, good company and a few surprises on tap.",
+        "banner": "Beersheep Garden turns {age}!",
+        "bannerWhen": "{date}, from {start}",
+        "bannerLink": "You're invited",
+        "when": "When",
+        "where": "Where",
+        "fromTime": "from {start}",
+        "timeRange": "{start}–{end}",
+        "map": "Open in Maps",
+        "program": "Program",
+        "programSoon": "The full program is coming soon — follow us on Instagram and Telegram.",
+        "addToGoogle": "Google Calendar",
+        "addToIcs": "Apple / Outlook",
+        "seeTaps": "See what's on tap",
+        "countdown": {
+            "today": "Today!",
+            "tomorrow": "Tomorrow!",
+            "days": {
+                "one": "In {n} day",
+                "other": "In {n} days"
+            },
+            "past": "Thank you for celebrating with us!"
+        },
+        "years": {
+            "one": "year",
+            "other": "years"
+        },
+        "ordinal": {
+            "one": "{n}st",
+            "two": "{n}nd",
+            "few": "{n}rd",
+            "other": "{n}th"
+        },
+        "calendarTitle": "Beersheep Garden's {ordinal} Birthday"
+    },
     "notFound": {
         "title": "Beersheep Garden - Page Not Found",
         "h1": "Beersheep Garden Taplist",

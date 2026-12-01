@@ -67,6 +67,45 @@
         },
         "serving": "Порција {volume}"
     },
+    "birthday": {
+        "title": "Beersheep Garden – {ordinal} рођендан",
+        "desc": "Beersheep Garden слави {ordinal} рођендан, {date}: крафт пиво, добро друштво и журка у башти. Позвани сте!",
+        "h1": "Beersheep Garden слави {ordinal} рођендан!",
+        "eyebrow": "Рођенданска журка · Позвани сте",
+        "lead": "Наш {ordinal} рођендан желимо да прославимо са вама: добро пиво, добро друштво и понеко изненађење на точилицама.",
+        "banner": "Beersheep Garden слави {ordinal} рођендан!",
+        "bannerWhen": "{date}, од {start}",
+        "bannerLink": "Позвани сте",
+        "when": "Када",
+        "where": "Где",
+        "fromTime": "од {start}",
+        "timeRange": "{start}–{end}",
+        "map": "Отвори мапу",
+        "program": "Програм",
+        "programSoon": "Цео програм ускоро — пратите нас на Инстаграму и Телеграму.",
+        "addToGoogle": "Google календар",
+        "addToIcs": "Apple / Outlook",
+        "seeTaps": "Шта је на точилицама",
+        "countdown": {
+            "today": "Данас!",
+            "tomorrow": "Сутра!",
+            "days": {
+                "one": "За {n} дан",
+                "few": "За {n} дана",
+                "other": "За {n} дана"
+            },
+            "past": "Хвала што сте славили са нама!"
+        },
+        "years": {
+            "one": "година",
+            "few": "године",
+            "other": "година"
+        },
+        "ordinal": {
+            "other": "{n}."
+        },
+        "calendarTitle": "Beersheep Garden – {ordinal} рођендан"
+    },
     "notFound": {
         "title": "Beersheep Garden – Страница није пронађена",
         "h1": "Beersheep Garden – На точилицама",

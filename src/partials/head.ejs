@@ -1,8 +1,10 @@
 <%
 var origin = 'https://menu.beersheep.rs';
-var pageKey = pageType === 'bottles' || pageType === 'store' || pageType === 'drinks' ? pageType : pageType === '404' ? 'notFound' : 'taps';
-var pageTitle = t(pageKey + '.title');
-var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc');
+var pageKey = ['bottles', 'store', 'drinks', 'birthday'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
+// {age}, {ordinal}, {date}… for the birthday strings (ignored by the others)
+var tVars = typeof birthday !== 'undefined' && birthday ? birthday.vars : {};
+var pageTitle = t(pageKey + '.title', tVars);
+var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars);
 var pageUrl = origin + base + pagePath;
 var metaKey = pageType === 'store' ? 'store' : 'meta';
 %>

@@ -243,6 +243,178 @@ function mapDrinkSections(data, code, t) {
         .filter((section) => section.items.length > 0 || section.groups.length > 0);
 }
 
+// Garden birthday (/birthday/ + a banner on the garden pages), from a hand-kept file.
+// Off while `date` is null. See birthdayPlan() for the timeline.
+const BIRTHDAY_FILE = path.join(__dirname, 'src/data/birthday.json');
+const BIRTHDAY_TZ = 'Europe/Belgrade';
+const DAY_MS = 24 * 60 * 60 * 1000;
+// The page stays up this long after the party (a thank-you), then it is no longer built
+const BIRTHDAY_PAGE_DAYS_AFTER = 7;
+
+/** "+01:00": the UTC offset of BIRTHDAY_TZ at an instant */
+function tzOffset(instant) {
+    const name = new Intl.DateTimeFormat('en-US', { timeZone: BIRTHDAY_TZ, timeZoneName: 'longOffset' })
+        .formatToParts(instant)
+        .find((p) => p.type === 'timeZoneName').value; // "GMT+01:00" ("GMT" at +00:00)
+    return name === 'GMT' ? '+00:00' : name.slice(3);
+}
+
+/** Wall-clock time in Belgrade ("2026-12-19", "18:00", +days) → { date: Date, iso: "2026-12-19T18:00:00+01:00" } */
+function belgradeTime(day, time, addDays = 0) {
+    const [y, m, d] = day.split('-').map(Number);
+    const [h, min] = time.split(':').map(Number);
+    const wall = Date.UTC(y, m - 1, d + addDays, h, min);
+    const ymd = new Date(wall).toISOString().slice(0, 16);
+    // Offset at the wall time read as UTC, then again at the result (DST edges)
+    let offset = tzOffset(new Date(wall));
+    const toMs = (o) => wall - (o[0] === '-' ? -1 : 1) * (Number(o.slice(1, 3)) * 60 + Number(o.slice(4, 6))) * 60000;
+    offset = tzOffset(new Date(toMs(offset)));
+    return { date: new Date(toMs(offset)), iso: `${ymd}:00${offset}` };
+}
+
+/**
+ * src/data/birthday.json + the build time → the birthday plan, or null when it is off
+ * (no `date`) or over. Throws on an incomplete or unreadable config.
+ *   from:  midnight `announceDays` before the party — the banner and indexing start
+ *   until: the party's `end` (or 04:00 the next morning) — the banner ends
+ *   the page is built until BIRTHDAY_PAGE_DAYS_AFTER days after the party
+ * The banner's window is also checked in the browser, since a page can be days old.
+ */
+function birthdayPlan(config, now = new Date()) {
+    if (!config || config.date == null) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(config.date)) throw new Error(`date "${config.date}" is not YYYY-MM-DD`);
+    if (!/^\d{2}:\d{2}$/.test(config.start || '')) throw new Error('start must be "HH:MM"');
+    if (config.end != null && !/^\d{2}:\d{2}$/.test(config.end)) throw new Error('end must be "HH:MM" or null');
+    if (!Number.isInteger(config.age) || config.age < 1) throw new Error('age must be a whole number of years');
+    const announceDays = config.announceDays ?? 5;
+    if (!Number.isInteger(announceDays) || announceDays < 0) throw new Error('announceDays must be a whole number');
+
+    const start = belgradeTime(config.date, config.start);
+    // An end before the start ("01:00") is after midnight
+    const end = config.end ? belgradeTime(config.date, config.end, config.end <= config.start ? 1 : 0) : null;
+    const from = belgradeTime(config.date, '00:00', -announceDays);
+    const until = end || belgradeTime(config.date, '04:00', 1);
+    const pageUntil = belgradeTime(config.date, '00:00', BIRTHDAY_PAGE_DAYS_AFTER + 1);
+    if (now >= pageUntil.date) return null;
+
+    return {
+        date: config.date,
+        start: config.start,
+        end: config.end || null,
+        age: config.age,
+        startIso: start.iso,
+        endIso: end ? end.iso : null,
+        fromIso: from.iso,
+        untilIso: until.iso,
+        // At build time: the page is indexed and the banner shown (the browser re-checks)
+        announced: now >= from.date,
+        bannerShown: now >= from.date && now < until.date,
+        past: now >= until.date,
+        program: (config.program || []).filter((p) => p && p.text),
+    };
+}
+
+/** Plural form of an i18n key (`<key>.one`, `.few`, `.other`…) for n, falling back to `.other` */
+function plural(t, code, key, n, type = 'cardinal') {
+    const category = new Intl.PluralRules(code, { type }).select(n);
+    const value = t(`${key}.${category}`, { n });
+    return value === `${key}.${category}` ? t(`${key}.other`, { n }) : value;
+}
+
+/** The plan as a locale sees it: formatted date, ordinal, program and the {vars} of the i18n strings */
+function localizeBirthday(plan, code, t) {
+    const [y, m, d] = plan.date.split('-').map(Number);
+    const date = new Intl.DateTimeFormat(code === 'sr' ? 'sr-Cyrl-RS' : 'en-GB', {
+        weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
+    }).format(Date.UTC(y, m - 1, d));
+    const ordinal = plural(t, code, 'birthday.ordinal', plan.age, 'ordinal');
+    const vars = { age: plan.age, ordinal, date, start: plan.start, end: plan.end || '' };
+    // Countdown labels for the browser: plural forms of "in {n} days" by category
+    const dayForms = Object.fromEntries(
+        ['zero', 'one', 'two', 'few', 'many', 'other'].map((c) => [c, t(`birthday.countdown.days.${c}`)])
+            .filter(([c, v]) => v !== `birthday.countdown.days.${c}`)
+    );
+    return {
+        ...plan,
+        vars,
+        years: plural(t, code, 'birthday.years', plan.age),
+        program: plan.program.map((p) => ({
+            time: p.time || '',
+            text: (code !== DEFAULT_LOCALE && p[`text_${code}`]) || p.text,
+        })),
+        countdown: {
+            today: t('birthday.countdown.today'),
+            tomorrow: t('birthday.countdown.tomorrow'),
+            past: t('birthday.countdown.past'),
+            days: dayForms,
+        },
+    };
+}
+
+/** iCalendar text, escaped and folded at 75 bytes (RFC 5545) */
+function icsLine(name, value) {
+    const escaped = String(value).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
+    let line = `${name}:${escaped}`;
+    const out = [];
+    while (Buffer.byteLength(line) > 75) {
+        let cut = 0;
+        let bytes = 0;
+        for (const ch of line) {
+            const b = Buffer.byteLength(ch);
+            if (bytes + b > (out.length ? 74 : 75)) break;
+            bytes += b;
+            cut += ch.length;
+        }
+        out.push(line.slice(0, cut));
+        line = ' ' + line.slice(cut);
+    }
+    out.push(line);
+    return out.join('\r\n');
+}
+
+const icsUtc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+
+/**
+ * Google Calendar "add event" link: works on Android and inside the Instagram/Facebook/Telegram
+ * browsers, where the .ics download often does nothing. Without an `end`, the event lasts 4 hours
+ * (Google needs an end).
+ */
+function birthdayGoogleUrl(bday, t, pageUrl) {
+    const end = bday.endIso || new Date(new Date(bday.startIso).getTime() + 4 * 60 * 60 * 1000).toISOString();
+    const params = new URLSearchParams({
+        action: 'TEMPLATE',
+        text: t('birthday.calendarTitle', bday.vars),
+        dates: `${icsUtc(bday.startIso)}/${icsUtc(end)}`,
+        ctz: BIRTHDAY_TZ,
+        location: `Beersheep Garden, ${t('footer.address')}, Belgrade`,
+        details: `${t('birthday.lead', bday.vars)}\n${pageUrl}`,
+    });
+    return `https://calendar.google.com/calendar/render?${params}`;
+}
+
+/** "Add to calendar" file for a localized birthday */
+function birthdayIcs(bday, t, pageUrl, now = new Date()) {
+    return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Beersheep//menu.beersheep.rs//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:garden-birthday-${bday.date}@menu.beersheep.rs`,
+        `DTSTAMP:${icsUtc(now.toISOString())}`,
+        `DTSTART:${icsUtc(bday.startIso)}`,
+        ...(bday.endIso ? [`DTEND:${icsUtc(bday.endIso)}`] : []),
+        icsLine('SUMMARY', t('birthday.calendarTitle', bday.vars)),
+        icsLine('LOCATION', `Beersheep Garden, ${t('footer.address')}, Belgrade`),
+        icsLine('DESCRIPTION', `${t('birthday.lead', bday.vars)}\n${pageUrl}`),
+        icsLine('URL', pageUrl),
+        'END:VEVENT',
+        'END:VCALENDAR',
+        '',
+    ].join('\r\n');
+}
+
 // Design previews at /beta/<slug>/ (English only): the same pages and data, plus an
 // override stylesheet (src/styles/beta/<slug>.css) and its Google Fonts. Never indexed:
 // noindex meta, Disallow in robots.txt, not in the sitemap, not linked from public pages.
@@ -465,6 +637,18 @@ async function build() {
         } catch (error) {
             console.warn(`Drinks: ${error.message} — skipping the drinks page`);
         }
+        // Same for the birthday: a bad config skips its page and banner
+        let birthdayTemplate = null;
+        let birthday = null;
+        try {
+            // BIRTHDAY_DATA (same JSON) replaces the file: CI and local previews
+            const raw = process.env.BIRTHDAY_DATA || fs.readFileSync(BIRTHDAY_FILE, 'utf8');
+            birthday = birthdayPlan(JSON.parse(raw), buildDate);
+            if (birthday) birthdayTemplate = fs.readFileSync(path.join(__dirname, 'src/birthday.ejs'), 'utf8');
+        } catch (error) {
+            console.warn(`Birthday: ${error.message} — skipping the birthday page and banner`);
+            birthday = null;
+        }
 
         const render = async (template, data) => {
             // EJS reads options (filename: base path for include()) only from the third argument
@@ -529,7 +713,9 @@ async function build() {
 
             // Cards at the top of each page whose labels load eagerly with fetchpriority="high"
             const eagerImages = 3;
-            const common = { eagerImages, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData };
+            const common = { eagerImages, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData,
+                // Garden pages show the banner while it is not over (the page's script handles the window)
+                birthday: birthday && !birthday.past ? localizeBirthday(birthday, code, t) : null };
 
             await writePages(outDir, common);
 
@@ -548,6 +734,31 @@ async function build() {
                     fs.writeFileSync(path.join(outDir, 'drinks', 'index.html'), drinksHtml);
                 } catch (error) {
                     console.warn(`Drinks: rendering failed for "${code}" (${error.message}) — skipping`);
+                }
+            }
+            if (birthday) {
+                try {
+                    const pageUrl = `https://menu.beersheep.rs${base}/birthday/`;
+                    const bday = localizeBirthday(birthday, code, t);
+                    bday.googleCalendarUrl = birthdayGoogleUrl(bday, t, pageUrl);
+                    const birthdayHtml = await render(birthdayTemplate, {
+                        ...common,
+                        birthday: bday,
+                        // Not indexed before the campaign starts
+                        isPublic: locale.public && birthday.announced,
+                        ldJson: ldJson(bday, 'birthday', t, base, localize),
+                        pageType: 'birthday',
+                        pagePath: '/birthday/',
+                        filename: 'src/birthday.ejs',
+                    });
+                    fs.mkdirSync(path.join(outDir, 'birthday'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'birthday', 'index.html'), birthdayHtml);
+                    fs.writeFileSync(
+                        path.join(outDir, 'birthday', 'beersheep-garden-birthday.ics'),
+                        birthdayIcs(bday, t, pageUrl, buildDate)
+                    );
+                } catch (error) {
+                    console.warn(`Birthday: rendering failed for "${code}" (${error.message}) — skipping`);
                 }
             }
             // The page used to live at /bottles.html — keep old links and bookmarks working
@@ -632,6 +843,17 @@ async function build() {
                 fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', storeEntry + '</urlset>')
             );
         }
+        // The birthday page joins the sitemap once the campaign starts (default locale: the only public one)
+        if (birthday && birthday.announced && fs.existsSync(path.join(distDir, 'birthday', 'index.html'))) {
+            const sitemapPath = path.join(distDir, 'sitemap.xml');
+            const entry =
+                '  <url>\n    <loc>https://menu.beersheep.rs/birthday/</loc>\n' +
+                '    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n';
+            fs.writeFileSync(
+                sitemapPath,
+                fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', entry + '</urlset>')
+            );
+        }
         console.log('Successfully built');
     } catch (error) {
         console.error('Build failed:', error.message);
@@ -658,4 +880,8 @@ module.exports = {
     lastModifiedIso,
     buildMeta,
     mapDrinkSections,
+    birthdayPlan,
+    localizeBirthday,
+    birthdayIcs,
+    birthdayGoogleUrl,
 };

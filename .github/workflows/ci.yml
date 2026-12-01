@@ -34,6 +34,8 @@ jobs:
           set -o pipefail  # keep the build's exit code through tee
           export BEER_DATA="$(cat test/fixtures/list.json)"
           export STORE_DATA="$(cat test/fixtures/store.json)"
+          # The real birthday.json is off (date: null) most of the year: build the page from a fixture
+          export BIRTHDAY_DATA="$(cat test/fixtures/birthday.json)"
           npm run build 2>&1 | tee build.log
           # Store failures only warn (they must not block a deploy), so fail on them here
           if grep -Eq '^Store: .*(skipping the store page|rendering failed)' build.log; then
@@ -43,6 +45,10 @@ jobs:
           # Same for the drinks page (src/data/drinks.json is edited by hand)
           if grep -q '^Drinks: ' build.log; then
             echo "::error::Drinks page was skipped"
+            exit 1
+          fi
+          if grep -q '^Birthday: ' build.log; then
+            echo "::error::Birthday page was skipped"
             exit 1
           fi
           if grep -q '^Beta: ' build.log; then
@@ -58,6 +64,7 @@ jobs:
           beta=$(node -p "require('./build.js').BETA_THEMES.map(t => ['index.html', 'bottles/index.html', 'store/index.html'].map(p => 'beta/' + t.slug + '/' + p).concat('beta/' + t.slug + '.css')).flat().join(' ')")
           for page in index.html bottles/index.html store/index.html drinks/index.html 404.html \
                       sr/index.html sr/bottles/index.html sr/store/index.html sr/drinks/index.html \
+                      birthday/index.html birthday/beersheep-garden-birthday.ics sr/birthday/index.html \
                       api/v1/taps.json api/v1/fridge.json api/v1/store.json api/v1/meta.json \
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }

@@ -1,0 +1,11 @@
+{
+    "date": "2099-06-20",
+    "start": "18:00",
+    "end": "01:00",
+    "age": 3,
+    "announceDays": 5,
+    "program": [
+        { "time": "18:00", "text": "Doors open, birthday beer on tap", "text_sr": "Отварамо, рођенданско пиво на точењу" },
+        { "time": "21:00", "text": "DJ set" }
+    ]
+}
