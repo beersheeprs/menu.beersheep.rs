@@ -35,7 +35,6 @@ TEXT = {
         'when': 'SATURDAY · 26 DECEMBER · 20:00',
         'music': 'Music by Vladimir Dragaš',
         'where': 'Kneginje Zorke 3, Vračar',
-        'url': 'menu.beersheep.rs/birthday',
     },
     'sr': {
         'garden': 'GARDEN',
@@ -45,7 +44,6 @@ TEXT = {
         'when': 'СУБОТА · 26. ДЕЦЕМБАР · 20:00',
         'music': 'Музика: Владимир Драгаш',
         'where': 'Кнегиње Зорке 3, Врачар',
-        'url': 'menu.beersheep.rs/sr/birthday',
     },
 }
 
@@ -144,10 +142,9 @@ def post(t, w=1080, h=1350):
         badge(cx, 680, 150, t),
         text(cx, 970, t['headline'], 82, HEAD, 'bold', CREAM),
         text(cx, 1035, t['invited'], 40, BODY, 'bold', GREEN),
-        text(cx, 1125, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
-        text(cx, 1175, t['music'], 32, BODY, 'normal', BEIGE),
-        text(cx, 1220, t['where'], 30, BODY, 'normal', BEIGE),
-        text(cx, 1300, t['url'], 26, BODY, 'bold', GREEN),
+        text(cx, 1145, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
+        text(cx, 1197, t['music'], 32, BODY, 'normal', BEIGE),
+        text(cx, 1244, t['where'], 30, BODY, 'normal', BEIGE),
     ]
     return svg(w, h, ''.join(parts))
 
@@ -167,7 +164,6 @@ def story(t, w=1080, h=1920):
         text(cx, 1275, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
         text(cx, 1325, t['music'], 32, BODY, 'normal', BEIGE),
         text(cx, 1372, t['where'], 32, BODY, 'normal', BEIGE),
-        text(cx, 1425, t['url'], 28, BODY, 'bold', GREEN),
     ]
     return svg(w, h, ''.join(parts))
 
