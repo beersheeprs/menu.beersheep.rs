@@ -1414,6 +1414,16 @@ header {
   overflow: hidden;
 }
 
+/* The BeerSheep sheep, painted in the text colour so it follows light/dark */
+.bday-sheep {
+  width: 170px;
+  aspect-ratio: 383 / 277;
+  margin: 0 auto 18px;
+  background-color: var(--c-ink);
+  -webkit-mask: url("/birthday-sheep.svg") center / contain no-repeat;
+  mask: url("/birthday-sheep.svg") center / contain no-repeat;
+}
+
 .bday-hero .bunting {
   margin: 0 -20px 24px;
 }
@@ -1608,6 +1618,10 @@ header {
   .bday-badge {
     width: 120px;
     height: 120px;
+  }
+
+  .bday-sheep {
+    width: 130px;
   }
 
   .bday-badge-age {

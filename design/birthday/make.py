@@ -14,12 +14,13 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 
-# Brand palette (from the logo file) + the site's bunting colours
-BROWN = '#441E18'
-BROWN_2 = '#602B23'
+# The menu site's dark palette (styles.css :root) + the logo's amber + the site's bunting colours
+BG = '#231f20'
+INK_ON_AMBER = '#231f20'
+GREEN = '#4dac68'
 AMBER = '#F8AB26'
 CREAM = '#F4EDE3'
-BEIGE = '#C8C2B8'
+BEIGE = '#BBB5AC'
 FLAGS = ['#4dac68', AMBER, '#e2725b', '#5b8fd9', CREAM]
 
 HEAD = 'Rockwell'
@@ -106,14 +107,14 @@ def badge(cx, cy, r, t):
     """Amber circle with the age, a ring around it, and the word for years."""
     return (f'<g id="badge"><circle cx="{cx}" cy="{cy}" r="{r + 16}" fill="none" stroke="{AMBER}" stroke-width="5"/>'
             f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{AMBER}"/>'
-            + text(cx, cy + r * 0.38, '1', r * 1.25, HEAD, 'bold', BROWN)
-            + text(cx, cy + r * 0.72, t['years'], r * 0.17, BODY, 'bold', BROWN, spacing=r * 0.035)
+            + text(cx, cy + r * 0.38, '1', r * 1.25, HEAD, 'bold', INK_ON_AMBER)
+            + text(cx, cy + r * 0.72, t['years'], r * 0.17, BODY, 'bold', INK_ON_AMBER, spacing=r * 0.035)
             + '</g>')
 
 
 def svg(width, height, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}px" height="{height}px" '
-            f'viewBox="0 0 {width} {height}"><rect id="background" width="{width}" height="{height}" fill="{BROWN}"/>'
+            f'viewBox="0 0 {width} {height}"><rect id="background" width="{width}" height="{height}" fill="{BG}"/>'
             f'{body}</svg>\n')
 
 
@@ -123,14 +124,14 @@ def post(t, w=1080, h=1350):
         confetti(w, h, 34, 1, [(260, 120, 820, 1290)]),
         bunting(w),
         logo(cx, 150, 330, CREAM),
-        text(cx, 480, t['garden'], 34, BODY, 'bold', AMBER, spacing=12),
+        text(cx, 480, t['garden'], 34, BODY, 'bold', GREEN, spacing=12),
         badge(cx, 680, 150, t),
         text(cx, 970, t['headline'], 82, HEAD, 'bold', CREAM),
-        text(cx, 1035, t['invited'], 40, BODY, 'bold', AMBER),
+        text(cx, 1035, t['invited'], 40, BODY, 'bold', GREEN),
         text(cx, 1125, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
         text(cx, 1175, t['music'], 32, BODY, 'normal', BEIGE),
         text(cx, 1220, t['where'], 30, BODY, 'normal', BEIGE),
-        text(cx, 1300, t['url'], 26, BODY, 'bold', AMBER),
+        text(cx, 1300, t['url'], 26, BODY, 'bold', GREEN),
     ]
     return svg(w, h, ''.join(parts))
 
@@ -143,14 +144,14 @@ def story(t, w=1080, h=1920):
         confetti(w, h, 44, 2, [(220, 200, 860, 1440), (140, 1460, 940, 1660)]),
         bunting(w, top=150, sag=30),
         logo(cx, 300, 330, CREAM),
-        text(cx, 630, t['garden'], 34, BODY, 'bold', AMBER, spacing=12),
+        text(cx, 630, t['garden'], 34, BODY, 'bold', GREEN, spacing=12),
         badge(cx, 840, 150, t),
         text(cx, 1130, t['headline'], 82, HEAD, 'bold', CREAM),
-        text(cx, 1195, t['invited'], 40, BODY, 'bold', AMBER),
+        text(cx, 1195, t['invited'], 40, BODY, 'bold', GREEN),
         text(cx, 1275, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
         text(cx, 1325, t['music'], 32, BODY, 'normal', BEIGE),
         text(cx, 1372, t['where'], 32, BODY, 'normal', BEIGE),
-        text(cx, 1425, t['url'], 28, BODY, 'bold', AMBER),
+        text(cx, 1425, t['url'], 28, BODY, 'bold', GREEN),
     ]
     return svg(w, h, ''.join(parts))
 
@@ -163,7 +164,7 @@ def og(t, w=1200, h=630):
         bunting(w, sag=18, flag_w=40, flag_h=50, gap=30),
         badge(285, 360, 150, t),
         logo(x + 120, 115, 240, CREAM),
-        text(x, 368, t['garden'], 24, BODY, 'bold', AMBER, 'start', spacing=9),
+        text(x, 368, t['garden'], 24, BODY, 'bold', GREEN, 'start', spacing=9),
         text(x, 443, t['headline'], 54, HEAD, 'bold', CREAM, 'start'),
         text(x, 500, t['when'], 26, BODY, 'bold', CREAM, 'start', spacing=1.5),
         text(x, 542, t['music'], 25, BODY, 'normal', BEIGE, 'start'),

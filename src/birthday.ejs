@@ -22,6 +22,8 @@
         <main class="bday-page" data-bday data-date="<%= birthday.date %>" data-from="<%= birthday.fromIso %>" data-until="<%= birthday.untilIso %>">
             <section class="bday-hero">
                 <div class="bunting" aria-hidden="true"></div>
+                <%# The BeerSheep sheep (design/birthday/beersheep-sheep.svg), a CSS mask in the text colour %>
+                <div class="bday-sheep" aria-hidden="true"></div>
                 <div class="bday-badge" aria-hidden="true">
                     <span class="bday-badge-age"><%= birthday.age %></span>
                     <span class="bday-badge-label"><%= birthday.years %></span>
