@@ -1,0 +1,19 @@
+<%# Shows/hides [data-bday] banners by the visitor's clock and fills .bday-countdown with
+    "In 3 days" / "Tomorrow!" / "Today!" (Belgrade calendar days). ?bday=preview always shows the banner. %>
+<script>
+(function(){
+  var preview = /[?&]bday=preview\b/.test(location.search), now = Date.now();
+  var forms = <%- JSON.stringify(birthday.countdown) %>, lang = <%- JSON.stringify(lang) %>;
+  var t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Belgrade' }).format(now).split('-');
+  document.querySelectorAll('[data-bday]').forEach(function(el){
+    var from = Date.parse(el.dataset.from), until = Date.parse(el.dataset.until), p = el.dataset.date.split('-');
+    var days = Math.round((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(t[0], t[1] - 1, t[2])) / 864e5);
+    if (el.classList.contains('bday-banner')) el.hidden = !preview && (now < from || now >= until);
+    var label = now >= until ? forms.past : days <= 0 ? forms.today : days === 1 ? forms.tomorrow
+      : (forms.days[new Intl.PluralRules(lang).select(days)] || forms.days.other).replace('{n}', days);
+    el.querySelectorAll('.bday-countdown').forEach(function(c){ c.textContent = label; });
+    el.classList.toggle('is-today', days <= 0 && now < until);
+    el.classList.toggle('is-past', now >= until);
+  });
+})();
+</script>

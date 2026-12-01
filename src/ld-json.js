@@ -189,6 +189,34 @@ module.exports = function (data, pageType, t, base, localize) {
         };
     }
 
+    // Garden birthday: an Event at the bar (data: the localized plan from localizeBirthday)
+    if (pageType === 'birthday') {
+        const event = {
+            "@context": "https://schema.org",
+            "@type": "Event",
+            "name": t('birthday.calendarTitle', data.vars),
+            "description": t('birthday.desc', data.vars),
+            "url": `https://menu.beersheep.rs${base}/birthday/`,
+            "image": [`https://menu.beersheep.rs/birthday-og${base === '/sr' ? '-sr' : ''}.png`],
+            "startDate": data.startIso,
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "inLanguage": t('meta.lang'),
+            "location": {
+                "@type": "BarOrPub",
+                "@id": bar["@id"],
+                "name": bar.name,
+                "address": bar.address,
+                "geo": bar.geo,
+                "hasMap": bar.hasMap
+            },
+            "organizer": { "@type": "Organization", "name": bar.name, "url": pageUrl }
+        };
+        if (data.endIso) event.endDate = data.endIso;
+        if (data.music) event.performer = { "@type": "Person", "name": data.music };
+        return [event];
+    }
+
     if (pageType === 'drinks') {
         if (data.length > 0) bar.hasMenu = drinksMenu(data, t);
     } else if (pageType === 'bottles') {

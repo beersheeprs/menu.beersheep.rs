@@ -18,6 +18,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
         src/bottles.ejs    → dist/bottles/index.html  (bottles & cans, URL /bottles/; dist/bottles.html redirects there)
         src/store.ejs      → dist/store/index.html    (Beer Store, URL /store/, from API_ORIGIN/store/list; in the sitemap while STORE_PUBLIC=true)
         src/drinks.ejs     → dist/drinks/index.html   (garden tea, coffee, soft drinks, spirits; from src/data/drinks.json, not the API)
+        src/birthday.ejs   → dist/birthday/index.html (garden birthday party, from src/data/birthday.json; only while one is set)
         src/404.ejs        → dist/404.html        (custom error page, default locale only)
         src/beta.ejs       → dist/beta/index.html (design previews index; themes at /beta/<slug>/)
         (index/bottles/store/drinks rendered once per locale: en → dist/, sr → dist/sr/)
@@ -107,6 +108,18 @@ Priority order in `src/partials/snippet.ejs`:
 - **Isolated:** an unreadable/invalid `drinks.json` or a render failure logs `Drinks: …` and skips the page (and its nav tab); the other pages still build. CI fails on any `Drinks:` warning and checks `drinks/index.html` + `sr/drinks/index.html`.
 - **Public:** indexable like the other pages of its locale, listed in `src/assets/sitemap.xml`. The garden nav shows a third tab (`nav.drinks`) whenever the page is built (`hasDrinks`); store and beta pages have no drinks tab, and beta themes don't render the drinks page.
 
+## Garden birthday (`/birthday/` + banner)
+
+- **Data:** `src/data/birthday.json`: `{ date: "YYYY-MM-DD", start: "HH:MM", end: "HH:MM" | null, age, announceDays, music: "Name" | null, music_<code>?, stats: [{ value, label, label_<code>? }], program: [{ time, text, text_<code>? }] }`, Belgrade time. `date: null` = off (the default): no page, no banner. `BIRTHDAY_DATA` (same JSON) replaces the file (CI uses `test/fixtures/birthday.json`; local previews).
+- **Timeline** (`birthdayPlan()` in `build.js`): the page is built as soon as `date` is set (noindex, out of the sitemap, unlinked) until 7 days after the party. From midnight `announceDays` before the party (`announced`) it's indexed, added to `dist/sitemap.xml` (default locale), and the banner shows; the banner ends at `end` (an `end` before `start` is after midnight; no `end` → 04:00 next morning). Times are checked at build *and* in the browser (`partials/birthday-script.ejs`), since pages can be days old; `?bday=preview` always shows the banner.
+- **Banner** (`partials/birthday-banner.ejs`, included by `header.ejs`): garden menus only (taps, bottles, drinks) — not the store, 404 or beta themes. Countdown ("In 3 days" / "Tomorrow!" / "Today!") is in Belgrade calendar days, plural forms from `birthday.countdown.days.<category>`.
+- **Music:** `music` adds a third "Music" card (When / Where / Music: "DJ set from {start}"), a "Music by …" line on the banner and a schema.org `performer`.
+- **Stats:** optional "The year in numbers" tiles under the hero (`value` is free text: "120+", "4 000 L"); hidden when `stats` is empty, entries without a value or label are skipped. Recount `beers`/`breweries`/`countries`/`styles` with the `birthday-stats` skill (`.claude/skills/birthday-stats/`: one read-only query on bsh-scrapper, ask the user first); entries without a `key` are kept as they are.
+- **Page:** a faint pattern of small BeerSheep sheep at random sizes and angles behind the whole page (`src/assets/birthday-pattern.svg`, a seamless 960px tile of 26 evenly spread sheep at any angle from `design/birthday/make_pattern.py`, as a fixed CSS mask in `--c-ink` at 6% opacity on `body.bday-body::before`, so it follows light/dark), hero (age badge, bunting, confetti), stats, when/where(/music), a Program section only when `program` has items ("coming soon" when there's neither music nor program), Google Calendar link (Android, in-app browsers) + `.ics` file (`/birthday/beersheep-garden-birthday.ics`, per locale; Apple/Outlook; no `download` attribute — iOS would save it to Files), schema.org `Event` in `ld-json.js`. Strings in `birthday.*` take `{age}`, `{ordinal}` (`birthday.ordinal.<ordinal category>`), `{date}`, `{start}`, `{end}`, `{music}`.
+- **Pictures:** `design/birthday/` — link preview (`og-*`, 1200×630), Instagram post (`post-*`, 1080×1350) and story (`story-*`, 1080×1920; the band at y 1470–1650 is left empty for the countdown sticker), EN + SR. `make.py` writes the SVG layouts (logo paths from `beersheep-logo.svg`, Rockwell + Avenir Next, the site's dark palette with green accents and the logo's amber); all six get the page's sheep pattern (`src/assets/birthday-pattern.svg`, cream at 7%) behind them. They're opened in VectorCraft and exported to PNG there; the `.vectorcraft` working files are gitignored (2–12 MB each: VectorCraft expands the pattern's reused sheep), the `.svg` is the source. `og-en.png` / `og-sr.png` are copied to `src/assets/birthday-og.png` / `birthday-og-sr.png`, the `og:image` of `/birthday/` and `/sr/birthday/` and the Event's `image`; change the date or text in `make.py`, then re-export and copy.
+- **Isolated:** a bad config or render failure logs `Birthday: …` and skips page and banner; CI fails on it.
+- After the party, set `date` back to `null` (the page also stops building by itself a week later).
+
 ## Beta design previews (`/beta/`)
 
 - `BETA_THEMES` in `build.js` lists the themes; each renders the English On Tap / Bottles & Cans / Store pages into `dist/beta/<slug>/` from the same data, with `src/styles/beta/<slug>.css` (overrides loaded after `styles.css`) and its Google Fonts (added in `head.ejs` when `theme` is set).
@@ -176,6 +189,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 | `nav.ejs` | "On Tap" / "Bottles & Cans" / "Drinks" tab links on the garden pages (Drinks when `hasDrinks`); the store page has no tabs |
 | `section-nav.ejs` | Jump-to-section links (bottles, store and drinks pages; label is `section.title` when set, else `section.name`; anchors always from `section.name`) |
 | `drinks-list.ejs` | Text-only drinks price list (name, note, prices) used by `drinks.ejs` |
+| `birthday-banner.ejs` / `birthday-script.ejs` | Garden birthday banner and its countdown/visibility script (also used by `birthday.ejs`) |
 | `snippet.ejs` | Single beer card (image, name, style, ABV, prices, rating) |
 | `ld-json.ejs` | Inlines the `<script type="application/ld+json">` block |
 | `scroll-top.ejs` | Fixed scroll-to-top button + CSS scroll-progress ring |
