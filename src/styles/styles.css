@@ -1414,14 +1414,31 @@ header {
   overflow: hidden;
 }
 
-/* The BeerSheep sheep, painted in the text colour so it follows light/dark */
+/* The age badge over the BeerSheep sheep: the sheep is a faint mask in the text colour, so it
+   follows light/dark; wider than the badge, so its head and tail show on either side */
+.bday-mark {
+  position: relative;
+  display: inline-block;
+  margin: 40px 0 36px;
+}
+
 .bday-sheep {
-  width: 170px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
   aspect-ratio: 383 / 277;
-  margin: 0 auto 18px;
+  transform: translate(-50%, -52%);
   background-color: var(--c-ink);
+  opacity: 0.13;
   -webkit-mask: url("/birthday-sheep.svg") center / contain no-repeat;
   mask: url("/birthday-sheep.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.bday-mark .bday-badge {
+  position: relative;
+  margin-bottom: 0;
 }
 
 .bday-hero .bunting {
@@ -1621,7 +1638,7 @@ header {
   }
 
   .bday-sheep {
-    width: 130px;
+    width: 270px;
   }
 
   .bday-badge-age {
