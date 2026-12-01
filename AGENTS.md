@@ -33,7 +33,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
 
 ## Tech stack
 
-- **Node.js 24** (`.nvmrc`)
+- **Node.js 26** (`.nvmrc`)
 - **EJS** templating
 - **html-minifier-terser** for production HTML minification
 - **GitHub Actions** deploys to GitHub Pages on `workflow_dispatch`
