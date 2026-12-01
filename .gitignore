@@ -4,3 +4,6 @@ dist
 .DS_Store
 .cache
 .playwright-mcp/
+
+# VectorCraft working files: multi-MB; the .svg next to each opens in VectorCraft and is the source
+design/**/*.vectorcraft

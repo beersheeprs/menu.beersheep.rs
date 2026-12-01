@@ -50,6 +50,11 @@ TEXT = {
 }
 
 LOGO_SVG = (HERE / 'beersheep-logo.svg').read_text()
+# The /birthday/ page's background pattern (make_pattern.py): one sheep in <defs>, placed by <use>
+PATTERN_SVG = (HERE.parents[1] / 'src/assets/birthday-pattern.svg').read_text()
+PATTERN_TILE = float(re.search(r'viewBox="0 0 ([\d.]+)', PATTERN_SVG).group(1))
+PATTERN_SHEEP = re.search(r'<g id="s">(.*?)</g></defs>', PATTERN_SVG, re.S).group(1)
+PATTERN_USES = ''.join(re.findall(r'<use [^>]*/>', PATTERN_SVG))
 LOGO_W, LOGO_H = (float(v) for v in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', LOGO_SVG).groups())
 LOGO_BODY = re.search(r'<svg[^>]*>(.*)</svg>', LOGO_SVG, re.S).group(1)
 LOGO_BODY = re.sub(r'<title>.*?</title>', '', LOGO_BODY, flags=re.S)
@@ -59,6 +64,17 @@ def logo(cx, top, width, color):
     s = width / LOGO_W
     body = re.sub(r'fill="#[0-9a-fA-F]{6}"', f'fill="{color}"', LOGO_BODY)
     return f'<g id="logo" transform="translate({cx - width / 2:.2f} {top:.2f}) scale({s:.5f})">{body}</g>'
+
+
+def pattern(width, height, scale=1.4, opacity=0.07):
+    """The page's sheep pattern, tiled over the whole picture behind everything, faint cream"""
+    tile = PATTERN_TILE * scale
+    tiles = ''.join(
+        f'<g transform="translate({tx * tile:.1f} {ty * tile:.1f}) scale({scale})">{PATTERN_USES}</g>'
+        for ty in range(math.ceil(height / tile)) for tx in range(math.ceil(width / tile))
+    )
+    return (f'<defs><g id="s" fill="{CREAM}">{PATTERN_SHEEP}</g></defs>'
+            f'<g id="pattern" opacity="{opacity}">{tiles}</g>')
 
 
 def text(x, y, s, size, font=BODY, weight='normal', color=CREAM, anchor='middle', spacing=0):
@@ -115,7 +131,7 @@ def badge(cx, cy, r, t):
 def svg(width, height, body):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}px" height="{height}px" '
             f'viewBox="0 0 {width} {height}"><rect id="background" width="{width}" height="{height}" fill="{BG}"/>'
-            f'{body}</svg>\n')
+            f'{pattern(width, height)}{body}</svg>\n')
 
 
 def post(t, w=1080, h=1350):
