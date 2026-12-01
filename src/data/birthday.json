@@ -3,7 +3,7 @@
     "start": "20:00",
     "end": "01:00",
     "age": 1,
-    "announceDays": 5,
+    "announceDays": 10,
     "program": [
         { "text": "DJ set inside", "text_sr": "DJ сет унутра" }
     ]
