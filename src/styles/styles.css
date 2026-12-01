@@ -1428,7 +1428,8 @@ header {
   top: 50%;
   width: 340px;
   aspect-ratio: 383 / 277;
-  transform: translate(-50%, -52%);
+  /* A bit left of centre: the woolly body is heavier than the head, so centred it looks off */
+  transform: translate(-57%, -52%);
   background-color: var(--c-ink);
   opacity: 0.13;
   -webkit-mask: url("/birthday-sheep.svg") center / contain no-repeat;
