@@ -31,6 +31,17 @@
                 <p class="bday-countdown bday-countdown-big"></p>
             </section>
 
+            <% if (birthday.stats.length) { %>
+            <section class="bday-stats" aria-labelledby="bday-stats-title">
+                <h2 class="section-header" id="bday-stats-title"><%= t('birthday.stats') %></h2>
+                <ul class="bday-stats-list">
+                    <% birthday.stats.forEach(function(stat) { %>
+                        <li><span class="bday-stat-value"><%= stat.value %></span><span class="bday-stat-label"><%= stat.label %></span></li>
+                    <% }) %>
+                </ul>
+            </section>
+            <% } %>
+
             <dl class="bday-facts<%= birthday.music ? ' bday-facts-3' : '' %>">
                 <div class="bday-fact">
                     <dt><%- icon('clock') %> <%= t('birthday.when') %></dt>

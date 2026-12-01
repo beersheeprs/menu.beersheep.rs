@@ -287,6 +287,7 @@ function birthdayPlan(config, now = new Date()) {
     if (config.end != null && !/^\d{2}:\d{2}$/.test(config.end)) throw new Error('end must be "HH:MM" or null');
     if (!Number.isInteger(config.age) || config.age < 1) throw new Error('age must be a whole number of years');
     if (config.music != null && typeof config.music !== 'string') throw new Error('music must be a name or null');
+    if (config.stats != null && !Array.isArray(config.stats)) throw new Error('stats must be a list');
     const announceDays = config.announceDays ?? 5;
     if (!Number.isInteger(announceDays) || announceDays < 0) throw new Error('announceDays must be a whole number');
 
@@ -315,6 +316,8 @@ function birthdayPlan(config, now = new Date()) {
         // Who plays: a "Music" card on the page and a line on the banner; music_<code> overrides
         music: config.music || null,
         musicLocalized: Object.fromEntries(Object.entries(config).filter(([k]) => k.startsWith('music_'))),
+        // "The year in numbers": [{ value: "120+", label, label_<code> }]; entries without both are skipped
+        stats: (config.stats || []).filter((s) => s && s.value != null && String(s.value).trim() && s.label),
     };
 }
 
@@ -344,6 +347,10 @@ function localizeBirthday(plan, code, t) {
         music,
         vars,
         years: plural(t, code, 'birthday.years', plan.age),
+        stats: plan.stats.map((s) => ({
+            value: String(s.value),
+            label: (code !== DEFAULT_LOCALE && s[`label_${code}`]) || s.label,
+        })),
         program: plan.program.map((p) => ({
             time: p.time || '',
             text: (code !== DEFAULT_LOCALE && p[`text_${code}`]) || p.text,

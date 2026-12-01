@@ -15,5 +15,16 @@
             "text": "DJ set"
         }
     ],
-    "music": "Test DJ"
+    "music": "Test DJ",
+    "stats": [
+        {
+            "value": "120+",
+            "label": "breweries",
+            "label_sr": "пивара"
+        },
+        {
+            "value": "",
+            "label": "skipped: no value"
+        }
+    ]
 }

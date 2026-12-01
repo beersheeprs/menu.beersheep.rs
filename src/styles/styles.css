@@ -1466,6 +1466,42 @@ header {
   font-size: 1.6rem;
 }
 
+.bday-stats {
+  margin-top: 28px;
+}
+
+.bday-stats-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.bday-stats-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 18px 12px;
+  background-color: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+}
+
+.bday-stat-value {
+  color: var(--c-party-ink);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bday-stat-label {
+  color: var(--c-muted);
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
 .bday-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1563,6 +1599,10 @@ header {
   .bday-facts,
   .bday-facts-3 {
     grid-template-columns: 1fr;
+  }
+
+  .bday-stats-list {
+    grid-template-columns: 1fr 1fr;
   }
 
   .bday-badge {

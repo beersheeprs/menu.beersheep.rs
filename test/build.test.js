@@ -379,3 +379,15 @@ test('birthday music: localized name in the vars, performer in ld-json', () => {
     assert.deepEqual(event.performer, { '@type': 'Person', name: 'Владимир Драгаш' });
     assert.throws(() => birthdayPlan({ ...party, music: 42 }));
 });
+
+test('birthday stats: optional, localized labels, incomplete entries skipped', () => {
+    const plan = birthdayPlan({ ...party, stats: [
+        { value: 120, label: 'breweries', label_sr: 'пивара' },
+        { value: '', label: 'no value' },
+        { value: '5' },
+    ] }, new Date('2026-12-01'));
+    assert.deepEqual(localizeBirthday(plan, 'en', makeT('en')).stats, [{ value: '120', label: 'breweries' }]);
+    assert.deepEqual(localizeBirthday(plan, 'sr', makeT('sr')).stats, [{ value: '120', label: 'пивара' }]);
+    assert.deepEqual(birthdayPlan(party, new Date('2026-12-01')).stats, []);
+    assert.throws(() => birthdayPlan({ ...party, stats: 'lots' }));
+});
