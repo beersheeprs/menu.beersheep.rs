@@ -197,7 +197,7 @@ module.exports = function (data, pageType, t, base, localize) {
             "name": t('birthday.calendarTitle', data.vars),
             "description": t('birthday.desc', data.vars),
             "url": `https://menu.beersheep.rs${base}/birthday/`,
-            "image": ["https://menu.beersheep.rs/og-image.png"],
+            "image": [`https://menu.beersheep.rs/birthday-og${base === '/sr' ? '-sr' : ''}.png`],
             "startDate": data.startIso,
             "eventStatus": "https://schema.org/EventScheduled",
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
