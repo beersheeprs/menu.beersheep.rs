@@ -1424,8 +1424,8 @@ header {
   z-index: -1;
   background-color: var(--c-ink);
   opacity: 0.06;
-  -webkit-mask: url("/birthday-pattern.svg") 0 0 / 640px 640px repeat;
-  mask: url("/birthday-pattern.svg") 0 0 / 640px 640px repeat;
+  -webkit-mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
+  mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
   pointer-events: none;
 }
 
