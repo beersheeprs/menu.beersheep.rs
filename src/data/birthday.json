@@ -8,21 +8,25 @@
     "music_sr": "Владимир Драгаш",
     "stats": [
         {
+            "key": "beers",
             "value": "250+",
             "label": "different beers",
             "label_sr": "различитих пива"
         },
         {
-            "value": "60",
+            "key": "breweries",
+            "value": "61",
             "label": "breweries",
             "label_sr": "пивара"
         },
         {
+            "key": "countries",
             "value": "16",
             "label": "countries",
             "label_sr": "земаља"
         },
         {
+            "key": "styles",
             "value": "80",
             "label": "beer styles",
             "label_sr": "пивских стилова"
