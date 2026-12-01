@@ -4,3 +4,12 @@ updates:
     directory: /
     schedule:
       interval: monthly
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      # minor and patch updates in one PR; majors get their own
+      npm-minor-patch:
+        update-types: [minor, patch]
