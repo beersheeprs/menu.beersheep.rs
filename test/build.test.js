@@ -368,3 +368,14 @@ test('birthdayGoogleUrl: UTC dates, a 4-hour default end', () => {
     const noEnd = localizeBirthday(birthdayPlan({ ...party, end: null }, new Date('2026-12-01')), 'en', t);
     assert.equal(new URL(birthdayGoogleUrl(noEnd, t, '')).searchParams.get('dates'), '20261219T170000Z/20261219T210000Z');
 });
+
+test('birthday music: localized name in the vars, performer in ld-json', () => {
+    const ldJson = require('../src/ld-json');
+    const plan = birthdayPlan({ ...party, music: 'Vladimir Dragaš', music_sr: 'Владимир Драгаш' }, new Date('2026-12-01'));
+    assert.equal(localizeBirthday(plan, 'en', makeT('en')).vars.music, 'Vladimir Dragaš');
+    const sr = localizeBirthday(plan, 'sr', makeT('sr'));
+    assert.equal(makeT('sr')('birthday.musicBy', sr.vars), 'Музика: Владимир Драгаш');
+    const [event] = ldJson(sr, 'birthday', makeT('sr'), '/sr', makeLocalize('sr'));
+    assert.deepEqual(event.performer, { '@type': 'Person', name: 'Владимир Драгаш' });
+    assert.throws(() => birthdayPlan({ ...party, music: 42 }));
+});

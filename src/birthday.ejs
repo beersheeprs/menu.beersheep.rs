@@ -31,7 +31,7 @@
                 <p class="bday-countdown bday-countdown-big"></p>
             </section>
 
-            <dl class="bday-facts">
+            <dl class="bday-facts<%= birthday.music ? ' bday-facts-3' : '' %>">
                 <div class="bday-fact">
                     <dt><%- icon('clock') %> <%= t('birthday.when') %></dt>
                     <dd>
@@ -46,21 +46,27 @@
                         <a href="https://maps.app.goo.gl/z2qo5YZfdFaiDu4n7" target="_blank" rel="noopener noreferrer"><%= t('birthday.map') %></a>
                     </dd>
                 </div>
+                <% if (birthday.music) { %>
+                <div class="bday-fact">
+                    <dt><%- icon('music') %> <%= t('birthday.music') %></dt>
+                    <dd><%= birthday.music %><br><span class="bday-fact-note"><%= t('birthday.musicNote', birthday.vars) %></span></dd>
+                </div>
+                <% } %>
             </dl>
 
+            <%# A program list only when there is one; with neither a list nor music, "coming soon" %>
+            <% if (birthday.program.length) { %>
             <section class="bday-program">
                 <h2 class="section-header"><%= t('birthday.program') %></h2>
-                <% if (birthday.program.length) { %>
-                    <ul class="bday-program-list">
-                        <% birthday.program.forEach(function(item) { %>
-                            <li><% if (item.time) { %><span class="bday-program-time"><%= item.time %></span><% } %><span><%= item.text %></span></li>
-                        <% }) %>
-                    </ul>
-                    <p class="bday-program-soon bday-program-more"><%= t('birthday.programMore') %></p>
-                <% } else { %>
-                    <p class="bday-program-soon"><%= t('birthday.programSoon') %></p>
-                <% } %>
+                <ul class="bday-program-list">
+                    <% birthday.program.forEach(function(item) { %>
+                        <li><% if (item.time) { %><span class="bday-program-time"><%= item.time %></span><% } %><span><%= item.text %></span></li>
+                    <% }) %>
+                </ul>
             </section>
+            <% } else if (!birthday.music) { %>
+            <p class="bday-program-soon"><%= t('birthday.programSoon') %></p>
+            <% } %>
 
             <div class="bday-actions">
                 <%# Google link for Android and in-app browsers; the .ics for Apple/Outlook. No `download`

@@ -286,6 +286,7 @@ function birthdayPlan(config, now = new Date()) {
     if (!/^\d{2}:\d{2}$/.test(config.start || '')) throw new Error('start must be "HH:MM"');
     if (config.end != null && !/^\d{2}:\d{2}$/.test(config.end)) throw new Error('end must be "HH:MM" or null');
     if (!Number.isInteger(config.age) || config.age < 1) throw new Error('age must be a whole number of years');
+    if (config.music != null && typeof config.music !== 'string') throw new Error('music must be a name or null');
     const announceDays = config.announceDays ?? 5;
     if (!Number.isInteger(announceDays) || announceDays < 0) throw new Error('announceDays must be a whole number');
 
@@ -311,6 +312,9 @@ function birthdayPlan(config, now = new Date()) {
         bannerShown: now >= from.date && now < until.date,
         past: now >= until.date,
         program: (config.program || []).filter((p) => p && p.text),
+        // Who plays: a "Music" card on the page and a line on the banner; music_<code> overrides
+        music: config.music || null,
+        musicLocalized: Object.fromEntries(Object.entries(config).filter(([k]) => k.startsWith('music_'))),
     };
 }
 
@@ -328,7 +332,8 @@ function localizeBirthday(plan, code, t) {
         weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC',
     }).format(Date.UTC(y, m - 1, d));
     const ordinal = plural(t, code, 'birthday.ordinal', plan.age, 'ordinal');
-    const vars = { age: plan.age, ordinal, date, start: plan.start, end: plan.end || '' };
+    const music = (code !== DEFAULT_LOCALE && plan.musicLocalized[`music_${code}`]) || plan.music;
+    const vars = { age: plan.age, ordinal, date, start: plan.start, end: plan.end || '', music: music || '' };
     // Countdown labels for the browser: plural forms of "in {n} days" by category
     const dayForms = Object.fromEntries(
         ['zero', 'one', 'two', 'few', 'many', 'other'].map((c) => [c, t(`birthday.countdown.days.${c}`)])
@@ -336,6 +341,7 @@ function localizeBirthday(plan, code, t) {
     );
     return {
         ...plan,
+        music,
         vars,
         years: plural(t, code, 'birthday.years', plan.age),
         program: plan.program.map((p) => ({

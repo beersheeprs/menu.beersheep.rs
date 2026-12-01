@@ -4,7 +4,7 @@
     "end": "01:00",
     "age": 1,
     "announceDays": 10,
-    "program": [
-        { "text": "DJ set inside", "text_sr": "DJ сет унутра" }
-    ]
+    "music": "Vladimir Dragaš",
+    "music_sr": "Владимир Драгаш",
+    "program": []
 }

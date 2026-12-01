@@ -13,6 +13,7 @@ const ICONS = {
     'calendar-plus': solid.faCalendarPlus,
     'location-dot': solid.faLocationDot,
     clock: solid.faClock,
+    music: solid.faMusic,
     telegram: brands.faTelegram,
     instagram: brands.faSquareInstagram,
     facebook: brands.faSquareFacebook,

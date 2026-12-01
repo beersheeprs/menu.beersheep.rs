@@ -1330,6 +1330,10 @@ header {
   color: var(--c-muted);
 }
 
+.bday-banner-music .icon {
+  color: var(--c-accent);
+}
+
 .bday-countdown {
   color: var(--c-party-ink);
   font-weight: 700;
@@ -1520,10 +1524,16 @@ header {
 
 .bday-program-soon {
   color: var(--c-muted);
+  text-align: center;
 }
 
-.bday-program-more {
-  margin-top: 12px;
+.bday-facts-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.bday-fact-note {
+  color: var(--c-muted);
+  font-size: 0.95rem;
 }
 
 .bday-actions {
@@ -1550,7 +1560,8 @@ header {
     justify-content: center;
   }
 
-  .bday-facts {
+  .bday-facts,
+  .bday-facts-3 {
     grid-template-columns: 1fr;
   }
 

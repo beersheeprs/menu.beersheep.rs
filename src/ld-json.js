@@ -213,6 +213,7 @@ module.exports = function (data, pageType, t, base, localize) {
             "organizer": { "@type": "Organization", "name": bar.name, "url": pageUrl }
         };
         if (data.endIso) event.endDate = data.endIso;
+        if (data.music) event.performer = { "@type": "Person", "name": data.music };
         return [event];
     }
 
