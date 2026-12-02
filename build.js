@@ -90,6 +90,30 @@ function mapApiBeer(apiBeer) {
     return beer;
 }
 
+/**
+ * Untappd check-ins from CHECKIN_DATA (JSON, e.g. test/fixtures/checkins.json) or the
+ * Worker's API_ORIGIN/checkins: the garden's Venue Stats, scraped by the feeder from the public
+ * Untappd venue page on each run (no API key): { updated_at, venue: { url, total, unique_users, month } },
+ * month = Untappd's "Monthly" (last 4 weeks).
+ * Optional: no data, a 404 or any error → null, and the pages build without check-ins.
+ */
+async function fetchCheckins(apiOrigin) {
+    try {
+        if (process.env.CHECKIN_DATA) {
+            console.log('Check-ins: using CHECKIN_DATA env var');
+            return JSON.parse(process.env.CHECKIN_DATA);
+        }
+        if (!apiOrigin) return null;
+        const res = await fetch(`${apiOrigin}/checkins`);
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`API returned ${res.status}`);
+        return await res.json();
+    } catch (error) {
+        console.warn(`Check-ins: ${error.message} — building without them`);
+        return null;
+    }
+}
+
 // Venue shown in the footer of each page (structured data: src/ld-json.js)
 const VENUES = {
     garden: {
@@ -409,6 +433,9 @@ async function build() {
             validateBeers(section.beers);
         }
 
+        // Untappd check-ins at the garden (footer): optional, never fail the build
+        const checkins = await fetchCheckins(process.env.API_ORIGIN);
+
         // The store page must never break the garden pages: any failure skips it
         const { sections: storeSections, updatedAt: storeUpdatedAt } = await fetchStoreSections(
             process.env.API_ORIGIN
@@ -529,7 +556,7 @@ async function build() {
 
             // Cards at the top of each page whose labels load eagerly with fetchpriority="high"
             const eagerImages = 3;
-            const common = { eagerImages, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData };
+            const common = { eagerImages, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, checkinVenue: checkins?.venue || null };
 
             await writePages(outDir, common);
 

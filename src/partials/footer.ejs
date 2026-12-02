@@ -5,6 +5,16 @@
         <% if (typeof otherVenue !== 'undefined' && otherVenue) { %>
         <p class="footer-venue"><%= t('footer.alsoVisit') %> <a href="<%= base %><%= otherVenue.path %>"><%= otherVenue.name %></a> · <%= t(otherVenue.addressKey) %></p>
         <% } %>
+        <%# Untappd check-ins at the garden (build.js: fetchCheckins), garden pages only %>
+        <% if (venue.path === '/' && typeof checkinVenue !== 'undefined' && checkinVenue && checkinVenue.total > 0) { %>
+        <% var fmt = function (n) { return Number(n).toLocaleString(lang === 'sr' ? 'sr-RS' : 'en-GB'); }; %>
+        <p class="footer-checkins">
+            <%- icon('circle-check') %> <%= t('checkins.label') %>:
+            <span><b><%= fmt(checkinVenue.total) %></b> <%= t('checkins.total') %></span>
+            <% if (checkinVenue.unique_users > 0) { %><span>· <b><%= fmt(checkinVenue.unique_users) %></b> <%= t('checkins.people') %></span><% } %>
+            <% if (checkinVenue.month > 0) { %><span>· <b><%= fmt(checkinVenue.month) %></b> <%= t('checkins.month') %></span><% } %>
+        </p>
+        <% } %>
         <p><%- icon('beer') %> <%= t('footer.responsibly') %> <%- icon('beer') %></p>
         <!--! oh wow, you've made it to footer! none of free beers, sry :* -->
         <div class="soc-link">

@@ -1260,3 +1260,18 @@ header {
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
+/* Untappd check-ins at the garden (footer.ejs) */
+.footer-checkins {
+  margin: 6px 0;
+}
+
+.footer-checkins span {
+  white-space: nowrap;
+}
+
+.footer-checkins b {
+  color: var(--c-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

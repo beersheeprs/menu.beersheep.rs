@@ -34,6 +34,7 @@ jobs:
           set -o pipefail  # keep the build's exit code through tee
           export BEER_DATA="$(cat test/fixtures/list.json)"
           export STORE_DATA="$(cat test/fixtures/store.json)"
+          export CHECKIN_DATA="$(cat test/fixtures/checkins.json)"
           npm run build 2>&1 | tee build.log
           # Store failures only warn (they must not block a deploy), so fail on them here
           if grep -Eq '^Store: .*(skipping the store page|rendering failed)' build.log; then
@@ -43,6 +44,10 @@ jobs:
           # Same for the drinks page (src/data/drinks.json is edited by hand)
           if grep -q '^Drinks: ' build.log; then
             echo "::error::Drinks page was skipped"
+            exit 1
+          fi
+          if grep -q '^Check-ins: .*building without them' build.log; then
+            echo "::error::Check-in stats were skipped"
             exit 1
           fi
           if grep -q '^Beta: ' build.log; then
@@ -62,3 +67,8 @@ jobs:
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }
           done
+          # Untappd check-ins in the garden footers (incl. 404), never on the store
+          for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html; do
+            grep -q 'footer-checkins' "dist/$page" || { echo "::error::no check-ins in dist/$page"; exit 1; }
+          done
+          ! grep -q 'footer-checkins' dist/store/index.html || { echo "::error::check-ins on the store page"; exit 1; }

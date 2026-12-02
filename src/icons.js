@@ -9,6 +9,7 @@ const ICONS = {
     jar: solid.faJar,
     'wine-bottle': solid.faWineBottle,
     'chevron-up': solid.faChevronUp,
+    'circle-check': solid.faCircleCheck,
     telegram: brands.faTelegram,
     instagram: brands.faSquareInstagram,
     facebook: brands.faSquareFacebook,
