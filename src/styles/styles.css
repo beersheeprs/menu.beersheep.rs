@@ -20,7 +20,6 @@
   --c-accent-bg: #4dac68;       /* green fills: ABV badge, active chip, buttons */
   --c-accent-bg-hover: #5cc07a;
   --c-on-accent: #000;
-  --c-footer-link: #4caf50;
   --c-on-tap: #e8a838;
   --c-rating-empty: #444;
   --c-rating-filled: #f59e0b;
@@ -47,10 +46,9 @@
   --c-faint: #a39d93;
   --c-sep: #b9b3a8;
   --c-accent: #237a42;
-  --c-accent-bg: #3f9d5b;
-  --c-accent-bg-hover: #358a4e;
+  --c-accent-bg: #237a42;
+  --c-accent-bg-hover: #1b6335;
   --c-on-accent: #fff;
-  --c-footer-link: #237a42;
   --c-on-tap: #a05e00;
   --c-rating-empty: #ddd8cd;
   --c-rating-filled: #e08a00;
@@ -456,11 +454,11 @@ h1 {
 }
 
 .footer .icon {
-  color: var(--c-footer-link);
+  color: var(--c-accent);
 }
 
 .footer a {
-  color: var(--c-footer-link);
+  color: var(--c-accent);
   text-decoration: none;
 }
 
@@ -477,7 +475,7 @@ h1 {
 }
 
 .footer a:focus-visible {
-  outline: 2px solid var(--c-footer-link);
+  outline: 2px solid var(--c-accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
