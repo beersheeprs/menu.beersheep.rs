@@ -1,0 +1,140 @@
+<%# Stories behaviour of /birthday/recap/: the progress bar's CSS animation is the timer (no animation
+    with prefers-reduced-motion, so no auto-advance). Tap or swipe = next/previous, hold = pause, swipe down = close. %>
+<script>
+(function(){
+  var root = document.documentElement, main = document.getElementById('recap');
+  var cards = [].slice.call(main.querySelectorAll('.recap-card')), bars = main.querySelector('.recap-bars');
+  var prev = main.querySelector('.recap-prev'), next = main.querySelector('.recap-next'), pause = main.querySelector('.recap-pause');
+  var text = <%- JSON.stringify({ pause: t('recap.pause'), play: t('recap.play'), progress: t('recap.progress') }) %>;
+  var closeUrl = <%- JSON.stringify(base + '/birthday/') %>;
+  var now = 0, paused = false, down = null;
+  root.classList.add('is-story');
+  cards.forEach(function(c, i){
+    bars.appendChild(document.createElement('i'));
+    c.setAttribute('aria-roledescription', 'slide');
+    c.setAttribute('role', 'group');
+    c.setAttribute('aria-label', text.progress.replace('{n}', i + 1).replace('{total}', cards.length));
+  });
+  var still = matchMedia('(prefers-reduced-motion: reduce)'), running = [];
+  // Ends any slide in progress: only the current card stays
+  function settle(){
+    running.splice(0).forEach(function(a){ a.onfinish = null; a.cancel(); });
+    cards.forEach(function(c, k){ c.hidden = k !== now; c.inert = k !== now; c.style.transform = ''; });
+  }
+  function slide(el, from, to){
+    var a = el.animate([{ transform: 'translateX(' + from + 'px)' }, { transform: 'translateX(' + to + 'px)' }],
+      { duration: 280, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    running.push(a);
+    return a;
+  }
+  // Card i, sliding on from `dx` (how far the finger has already dragged the current one)
+  function show(i, dx){
+    var old = now, w = main.clientWidth, dir;
+    i = Math.max(0, Math.min(cards.length - 1, i));
+    dx = dx || 0;
+    now = i;
+    dir = i < old ? -1 : 1;
+    settle();
+    if (i !== old || !bars.querySelector('.now')) {
+      [].forEach.call(bars.children, function(b, k){ b.className = k < now ? 'done' : k === now ? 'now' : ''; });
+      bars.style.color = getComputedStyle(cards[now]).color;
+      prev.disabled = now === 0;
+      next.disabled = now === cards.length - 1;
+      cards[now].scrollTop = 0;
+    }
+    // Reduced motion: only a swipe finishes its own movement; taps, keys and buttons switch at once
+    if (still.matches && !dx || !cards[0].animate) return;
+    if (i !== old) {
+      cards[old].hidden = false;
+      slide(cards[old], dx, -dir * w);
+      slide(cards[now], dx + dir * w, 0).onfinish = settle;
+    } else if (dx) { // dragged, but not far enough (or past an end): back into place
+      var side = cards[now + (dx < 0 ? 1 : -1)];
+      if (side) {
+        side.hidden = false;
+        slide(side, dx + (dx < 0 ? w : -w), dx < 0 ? w : -w);
+      }
+      slide(cards[now], dx, 0).onfinish = settle;
+    }
+  }
+  // The card under the finger: the neighbour comes in beside it; past an end it only gives a little
+  function drag(dx){
+    var w = main.clientWidth, side = cards[now + (dx < 0 ? 1 : -1)];
+    if (!side) dx /= 4;
+    cards.forEach(function(c, k){
+      c.hidden = k !== now && c !== side;
+      c.style.transform = k === now ? 'translateX(' + dx + 'px)' : c === side ? 'translateX(' + (dx + (dx < 0 ? w : -w)) + 'px)' : '';
+    });
+    return dx;
+  }
+  function setPaused(p){
+    paused = p;
+    main.classList.toggle('is-paused', p);
+    main.setAttribute('aria-live', p ? 'polite' : 'off');
+    pause.textContent = p ? '▶' : '❚❚';
+    pause.setAttribute('aria-label', p ? text.play : text.pause);
+  }
+  bars.addEventListener('animationend', function(){ if (now < cards.length - 1) show(now + 1); });
+  prev.addEventListener('click', function(){ show(now - 1); });
+  next.addEventListener('click', function(){ show(now + 1); });
+  pause.addEventListener('click', function(){ setPaused(!paused); });
+  main.addEventListener('pointerdown', function(e){
+    if (!e.isPrimary || e.button || e.target.closest('a, button')) return;
+    down = { time: Date.now(), x: e.clientX, y: e.clientY, top: cards[now].scrollTop <= 0, touch: e.pointerType !== 'mouse' };
+    main.classList.add('is-paused');
+  });
+  function release(e){
+    if (!down || !e.isPrimary) return;
+    var d = down; down = null;
+    main.classList.remove('is-dragging');
+    main.classList.toggle('is-paused', paused);
+    if (d.axis === 'y') {
+      var closing = e.type === 'pointerup' && e.clientY - d.y > 80;
+      main.style.transform = closing ? 'translateY(100vh)' : '';
+      if (closing) location.href = closeUrl;
+      return;
+    }
+    if (e.type !== 'pointerup') { if (d.axis === 'x') show(now, d.dx); return; }
+    var dx = e.clientX - d.x, dy = e.clientY - d.y, box = main.getBoundingClientRect();
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(now + (dx < 0 ? 1 : -1), d.dx);
+    else if (d.axis === 'x') show(now, d.dx);
+    else if (d.touch && d.top && dy > 80 && dy > Math.abs(dx)) location.href = closeUrl;
+    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - d.time < 350) show(now + (e.clientX < box.left + box.width / 3 ? -1 : 1));
+  }
+  // A downward drag from the top of a card is ours (close), not a scroll or pull-to-refresh: claim it,
+  // or the browser cancels the pointer. Upward drags still scroll a tall card.
+  var from = null;
+  main.addEventListener('touchstart', function(e){
+    from = e.touches.length === 1 && cards[now].scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  main.addEventListener('touchmove', function(e){
+    if (!from || e.touches.length > 1) return;
+    var dy = e.touches[0].clientY - from.y;
+    if (e.cancelable && dy > 0 && dy > Math.abs(e.touches[0].clientX - from.x)) e.preventDefault();
+  }, { passive: false });
+  // Follow the pointer: sideways the cards, down (touch, from the top of a card) the whole story
+  main.addEventListener('pointermove', function(e){
+    if (!down || !e.isPrimary) return;
+    var dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (!down.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
+      down.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : down.touch && down.top && dy > 0 ? 'y' : 'none';
+      if (down.axis === 'x') settle();
+    }
+    if (down.axis === 'x') down.dx = drag(dx);
+    else if (down.axis === 'y') main.classList.add('is-dragging'), main.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+  });
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  main.addEventListener('contextmenu', function(e){ if (!e.target.closest('a')) e.preventDefault(); });
+  document.addEventListener('keydown', function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') show(now + 1);
+    else if (e.key === 'ArrowLeft') show(now - 1);
+    else if (e.key === 'Escape') location.href = closeUrl;
+  });
+  // Back from the birthday page (bfcache) after a swipe down
+  window.addEventListener('pageshow', function(){ main.style.transform = ''; });
+  setPaused(false);
+  show(0);
+})();
+</script>

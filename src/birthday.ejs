@@ -42,6 +42,9 @@
                 </ul>
             </section>
             <% } %>
+            <% if (hasRecap) { %>
+            <p class="bday-recap-link"><a class="bday-button" href="<%= base %>/birthday/recap/"><%- icon('beer') %> <%= t('recap.open') %></a></p>
+            <% } %>
 
             <dl class="bday-facts<%= birthday.music ? ' bday-facts-3' : '' %>">
                 <div class="bday-fact">

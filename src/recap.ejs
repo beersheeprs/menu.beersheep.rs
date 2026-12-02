@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+
+<head>
+    <%# Must come first: browsers only look for the charset in the first 1024 bytes %>
+    <meta charset="utf-8">
+    <% if (process.env.NODE_ENV === 'production' && !theme) { %>
+        <%- partials.gtag %>
+        <%- partials.cftag %>
+    <% } %>
+    <link rel="stylesheet" href="/styles.css" fetchpriority="high">
+    <%- include('partials/head', {pageType}) %>
+</head>
+<%
+var rank = function(list, name) {
+    var max = Math.max.apply(null, list.map(function(x) { return x.value; }));
+    return list.map(function(x) { return { name: name ? name(x.name) : x.name, value: x.value, width: Math.round(x.value / max * 100) }; });
+};
+var cards = [
+    { key: 'countries', color: 'green', items: rank(recap.countries, localize.country) },
+    { key: 'breweries', color: 'amber', items: rank(recap.breweries) },
+    { key: 'styles', color: 'cream', items: rank(recap.styles) },
+];
+%>
+<body class="recap-body">
+    <%- iconSprite %>
+    <main class="recap" id="recap">
+        <section class="recap-card recap-cover recap-green">
+            <img class="recap-sheep" src="/logo.png" alt="" width="120" height="120">
+            <p class="recap-eyebrow"><%= t('recap.cover.eyebrow') %></p>
+            <h1 class="recap-title"><%= t('recap.cover.title') %></h1>
+            <p class="recap-text"><%= t('recap.cover.text', birthday.vars) %></p>
+            <p class="recap-note recap-ui"><%= t('recap.cover.hint') %></p>
+        </section>
+
+        <% if (birthday.stats.length) { %>
+        <section class="recap-card recap-amber">
+            <h2 class="recap-title"><%= t('recap.numbers.title') %></h2>
+            <ul class="recap-numbers">
+                <% birthday.stats.forEach(function(stat) { %><li><b><%= stat.value %></b><span><%= stat.label %></span></li><% }) %>
+            </ul>
+        </section>
+        <% } %>
+
+        <% if (recap.oldFriends.length) { %>
+        <section class="recap-card recap-cream">
+            <h2 class="recap-title"><%= t('recap.friends.title') %></h2>
+            <p class="recap-text"><%= t('recap.friends.text') %></p>
+            <ul class="recap-beers">
+                <% recap.oldFriends.forEach(function(beer) { %><li><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><span><strong><%= beer.name %></strong><%= beer.brewery %></span></li><% }) %>
+            </ul>
+        </section>
+        <% } %>
+
+        <% cards.forEach(function(card) { %>
+        <section class="recap-card recap-<%= card.color %>">
+            <h2 class="recap-title"><%= t('recap.' + card.key + '.title') %></h2>
+            <p class="recap-text"><%= t('recap.' + card.key + '.text', card.items[0]) %></p>
+            <ol class="recap-rank">
+                <% card.items.forEach(function(item) { %><li><span class="recap-rank-row"><span><%= item.name %></span><span><%= item.value %></span></span><span class="recap-rank-bar" style="width:<%= item.width %>%"></span></li><% }) %>
+            </ol>
+        </section>
+        <% }) %>
+
+        <section class="recap-card recap-records recap-dark">
+            <h2 class="recap-title"><%= t('recap.records.title') %></h2>
+            <% [['rated', recap.topRated, ''], ['strongest', recap.strongest, '%']].forEach(function(group) { if (!group[1].length) return; %>
+            <p class="recap-sub"><%= t('recap.records.' + group[0]) %></p>
+            <ul class="recap-beers">
+                <% group[1].forEach(function(beer) { %><li><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><span><strong><%= beer.name %></strong><%= beer.brewery %></span><span class="recap-value"><%= beer.value %><%= group[2] %></span></li><% }) %>
+            </ul>
+            <% }) %>
+        </section>
+
+        <section class="recap-card recap-green">
+            <h2 class="recap-title"><%= t('recap.thanks.title') %></h2>
+            <p class="recap-text"><%= t('recap.thanks.text') %></p>
+            <% if (checkinVenue) { %>
+            <ul class="recap-numbers">
+                <li><b><%= checkinVenue.total.toLocaleString(lang === 'sr' ? 'sr-RS' : 'en-GB') %></b><span><%= t('recap.thanks.checkins') %></span></li>
+                <% if (checkinVenue.unique_users) { %><li><b><%= checkinVenue.unique_users %></b><span><%= t('recap.thanks.guests') %></span></li><% } %>
+            </ul>
+            <% } %>
+            <% if (!birthday.past) { %><p class="recap-text"><%= t('recap.thanks.party', birthday.vars) %></p><% } %>
+            <a class="recap-cta" href="<%= base %>/birthday/"><%= t('recap.thanks.link') %></a>
+            <p class="recap-note"><%= t('recap.thanks.counted', { counted: counted }) %></p>
+        </section>
+
+        <div class="recap-ui">
+            <div class="recap-bars" aria-hidden="true"></div>
+            <div class="recap-top">
+                <button class="recap-btn recap-pause" type="button" aria-label="<%= t('recap.pause') %>">❚❚</button>
+                <a class="recap-btn" href="<%= base %>/birthday/" aria-label="<%= t('recap.close') %>">✕</a>
+            </div>
+            <div class="recap-nav">
+                <button class="recap-btn recap-prev" type="button" aria-label="<%= t('recap.prev') %>">‹</button>
+                <button class="recap-btn recap-next" type="button" aria-label="<%= t('recap.next') %>">›</button>
+            </div>
+        </div>
+    </main>
+    <%- include('partials/recap-script') %>
+</body>
+
+</html>

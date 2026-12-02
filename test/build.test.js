@@ -16,6 +16,8 @@ const {
     mapDrinkSections,
     birthdayPlan,
     localizeBirthday,
+    recapPlan,
+    onMenuIds,
     birthdayIcs,
     birthdayGoogleUrl,
 } = require('../build');
@@ -342,6 +344,21 @@ test('localizeBirthday: ordinals, plural years, localized program', () => {
     assert.equal(sr.program[0].text, 'Торта');
     assert.equal(localizeBirthday({ ...plan, age: 3 }, 'en', makeT('en')).vars.ordinal, '3rd');
     assert.equal(localizeBirthday({ ...plan, age: 11 }, 'en', makeT('en')).vars.ordinal, '11th');
+});
+
+test('recapPlan: only for its own birthday, rejects a bad file', () => {
+    const recap = require('../src/data/recap.json');
+    assert.equal(recapPlan(recap, null), null);
+    assert.equal(recapPlan(recap, { date: '2027-12-26' }), null);
+    assert.equal(recapPlan(recap, { date: recap.date }), recap);
+    assert.throws(() => recapPlan({ ...recap, styles: undefined }, { date: recap.date }));
+    assert.throws(() => recapPlan({ ...recap, countries: [{ name: 'Serbia' }] }, { date: recap.date }));
+    assert.throws(() => recapPlan({ ...recap, counted: null }, { date: recap.date }));
+});
+
+test('onMenuIds reads Untappd IDs off the beer links', () => {
+    const ids = onMenuIds([{ untappd_url: 'https://untappd.com/b/hoptopod/1561273' }], [{ untappd_url: null }, {}]);
+    assert.deepEqual([...ids], [1561273]);
 });
 
 test('birthdayIcs: UTC times, escaped and folded lines', () => {

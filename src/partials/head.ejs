@@ -1,6 +1,6 @@
 <%
 var origin = 'https://menu.beersheep.rs';
-var pageKey = ['bottles', 'store', 'drinks', 'birthday'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
+var pageKey = ['bottles', 'store', 'drinks', 'birthday', 'recap'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
 // {age}, {ordinal}, {date}… for the birthday strings (ignored by the others)
 var tVars = typeof birthday !== 'undefined' && birthday ? birthday.vars : {};
 var pageTitle = t(pageKey + '.title', tVars);
@@ -8,8 +8,8 @@ var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars
 var pageUrl = origin + base + pagePath;
 var metaKey = pageType === 'store' ? 'store' : 'meta';
 // The birthday page has its own link preview (design/birthday/og-<lang>.png, exported from VectorCraft)
-var ogImage = pageType === 'birthday' ? origin + '/birthday-og' + (lang === 'sr' ? '-sr' : '') + '.png' : origin + '/og-image.png';
-var ogImageAlt = pageType === 'birthday' ? pageTitle : 'Beersheep Garden logo';
+var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + '/birthday-og' + (lang === 'sr' ? '-sr' : '') + '.png' : origin + '/og-image.png';
+var ogImageAlt = pageType === 'birthday' || pageType === 'recap' ? pageTitle : 'Beersheep Garden logo';
 %>
 <meta name="keywords" content="<%= t(metaKey + '.keywords') %>" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
