@@ -47,7 +47,7 @@ var cards = [
             <h2 class="recap-title"><%= t('recap.friends.title') %></h2>
             <p class="recap-text"><%= t('recap.friends.text') %></p>
             <ul class="recap-beers">
-                <% recap.oldFriends.forEach(function(beer) { %><li><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><span><strong><%= beer.name %></strong><%= beer.brewery %></span></li><% }) %>
+                <% recap.oldFriends.forEach(function(beer) { %><li><% if (beer.image_hd_url) { %><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><% } %><span><strong><%= beer.name %></strong><%= beer.brewery %></span></li><% }) %>
             </ul>
         </section>
         <% } %>
@@ -67,7 +67,7 @@ var cards = [
             <% [['rated', recap.topRated, ''], ['strongest', recap.strongest, '%']].forEach(function(group) { if (!group[1].length) return; %>
             <p class="recap-sub"><%= t('recap.records.' + group[0]) %></p>
             <ul class="recap-beers">
-                <% group[1].forEach(function(beer) { %><li><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><span><strong><%= beer.name %></strong><%= beer.brewery %></span><span class="recap-value"><%= beer.value %><%= group[2] %></span></li><% }) %>
+                <% group[1].forEach(function(beer) { %><li><% if (beer.image_hd_url) { %><img src="<%= beer.image_thumb || beer.image_hd_url %>" alt="" width="76" height="76"><% } %><span><strong><%= beer.name %></strong><%= beer.brewery %></span><span class="recap-value"><%= beer.value %><%= group[2] %></span></li><% }) %>
             </ul>
             <% }) %>
         </section>

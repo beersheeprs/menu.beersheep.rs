@@ -354,7 +354,7 @@ function birthdayPlan(config, now = new Date()) {
     };
 }
 
-// "Our year in beer" (/birthday/recap/): a hand-kept file counted from a D1 dump. Only built for the
+// "Our year in beer" (/birthday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
 // party it was counted for (same `date` as the birthday).
 const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
 const RECAP_LISTS = ['oldFriends', 'countries', 'breweries', 'styles', 'topRated', 'strongest'];
