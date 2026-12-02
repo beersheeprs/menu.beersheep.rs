@@ -1669,6 +1669,152 @@ header {
   margin: 32px 0 8px;
 }
 
+.bday-recap-link {
+  text-align: center;
+  margin-top: 20px;
+}
+
+/* /birthday/recap/: tap-through stories. Fixed colours in both schemes, like a poster.
+   Without JS the cards are simply stacked; the script adds .is-story to <html>. */
+.recap-body {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: #151213;
+  color: #f7f1e3;
+}
+
+.recap {
+  position: relative;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.recap-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  min-height: 80vh;
+  padding: 84px 28px 72px;
+  background: var(--card, #231f20);
+  color: var(--card-ink, #f7f1e3);
+}
+
+/* The birthday page's sheep pattern, in each card's text colour */
+.recap-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.recap-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--card-ink, #f7f1e3);
+  opacity: 0.18;
+  -webkit-mask: url("/birthday-pattern.svg") var(--sheep, 0 0) / 960px 960px repeat;
+  mask: url("/birthday-pattern.svg") var(--sheep, 0 0) / 960px 960px repeat;
+  pointer-events: none;
+}
+
+/* A different part of the pattern on each card, some mirrored or turned (it has sheep at every angle) */
+.recap-card:nth-of-type(2)::before { --sheep: -520px -310px; scale: -1 1; }
+.recap-card:nth-of-type(3)::before { --sheep: -250px -640px; scale: 1 -1; }
+.recap-card:nth-of-type(4)::before { --sheep: -700px -120px; scale: -1 -1; }
+.recap-card:nth-of-type(5)::before { --sheep: -90px -480px; scale: -1 1; }
+.recap-card:nth-of-type(6)::before { --sheep: -610px -760px; scale: 1 1; }
+.recap-card:nth-of-type(7)::before { --sheep: -380px -200px; scale: -1 -1; }
+.recap-card:nth-of-type(8)::before { --sheep: -830px -560px; scale: 1 -1; }
+
+/* In stories the pattern stays put while a tall card scrolls: .recap (contain: paint) holds it */
+.is-story .recap { contain: paint; }
+.is-story .recap-card::before { position: fixed; }
+
+.recap-card[hidden] { display: none; }
+.recap-green { --card: #1c5a33; --card-ink: #f7f1e3; --hi: #ffd27a; }
+.recap-amber { --card: #e8a838; --card-ink: #231f20; --hi: #231f20; }
+.recap-cream { --card: #f3ead6; --card-ink: #231f20; --hi: #1c5a33; }
+.recap-dark { --card: #231f20; --card-ink: #f7f1e3; --hi: #f0b54a; }
+
+.recap-eyebrow { font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 0.9rem; }
+.recap-title { color: var(--hi); font-size: 2.6rem; line-height: 1.05; font-weight: 800; }
+.recap-cover .recap-title { font-size: 3.6rem; }
+.recap-text { font-size: 1.2rem; line-height: 1.4; }
+.recap-note { font-size: 0.85rem; }
+.recap-sheep { width: 120px; height: auto; }
+
+.recap-numbers { list-style: none; display: grid; gap: 14px; }
+.recap-numbers b { display: block; color: var(--hi); font-size: 3.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.recap-numbers span { font-size: 1.15rem; }
+
+.recap-rank { list-style: none; display: grid; gap: 14px; }
+.recap-rank-row { display: flex; justify-content: space-between; gap: 12px; font-size: 1.1rem; font-weight: 600; }
+.recap-rank-bar { display: block; height: 10px; margin-top: 5px; border-radius: 5px; background: var(--hi); }
+
+.recap-beers { list-style: none; display: grid; gap: 10px; }
+.recap-beers li { display: flex; align-items: center; gap: 14px; }
+.recap-beers img { flex: none; width: 76px; height: 76px; object-fit: contain; border-radius: 10px; background: #fff; }
+.recap-beers li > span { line-height: 1.25; }
+.recap-beers strong { display: block; font-size: 1.1rem; line-height: 1.25; }
+.recap-beers .recap-value { margin-left: auto; color: var(--hi); font-size: 1.5rem; font-weight: 800; white-space: nowrap; }
+.recap-sub { font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; }
+
+.recap-cta { align-self: flex-start; padding: 12px 20px; border-radius: 999px; background: var(--hi); color: var(--card); font-weight: 700; text-decoration: none; }
+
+.recap-ui { display: none; }
+.recap-close { color: #f7f1e3; display: block; padding: 16px 28px; }
+
+.is-story, .is-story .recap-body, .is-story .recap-card { overscroll-behavior: none; }
+.is-story .recap-body { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-story .recap:not(.is-dragging) { transition: transform 0.2s ease-out; }
+}
+.is-story .recap { height: 100vh; height: 100dvh; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* Horizontal drags are ours (swipes): otherwise the browser cancels the pointer. The cards scroll, so they need it too. */
+.is-story .recap, .is-story .recap-card, .is-story .recap-card * { touch-action: pan-y pinch-zoom; }
+.is-story .recap-card img { -webkit-user-drag: none; pointer-events: none; }
+.is-story .recap-card { position: absolute; inset: 0; min-height: 0; overflow-y: auto; justify-content: safe center; }
+.is-story .recap-ui { display: block; }
+.recap-bars { position: absolute; z-index: 2; top: 10px; left: 12px; right: 12px; display: flex; gap: 4px; pointer-events: none; }
+.recap-bars i { flex: 1; height: 4px; border-radius: 2px; background: rgba(128, 128, 128, 0.55); overflow: hidden; }
+.recap-bars i::after { content: ""; display: block; height: 100%; width: 0; background: currentColor; }
+.recap-bars .done::after { width: 100%; }
+.recap-bars .now::after { animation: recap-fill 8s linear forwards; }
+.is-paused .recap-bars .now::after { animation-play-state: paused; }
+@keyframes recap-fill { to { width: 100%; } }
+
+.recap-top { position: absolute; z-index: 3; top: 22px; right: 8px; display: flex; }
+.recap-nav { position: absolute; z-index: 3; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
+.recap-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 1.2rem; line-height: 1;
+  text-decoration: none; cursor: pointer; pointer-events: auto; margin: 0 4px; padding: 0;
+}
+.recap-records .recap-beers img { width: 60px; height: 60px; }
+.recap-btn:focus-visible, .recap-cta:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #000; }
+.recap-btn:disabled { visibility: hidden; }
+
+@media (min-width: 600px) and (min-height: 600px) {
+  .is-story .recap { height: min(94vh, 854px); margin-top: 3vh; border-radius: 20px; }
+}
+
+@media (max-height: 640px) {
+  .recap-title { font-size: 2rem; }
+  .recap-cover .recap-title { font-size: 2.6rem; }
+  .recap-card { gap: 12px; padding-top: 72px; }
+  .recap-numbers b { font-size: 2.4rem; }
+  .recap-beers img { width: 56px; height: 56px; }
+}
+
+/* No auto-advance: the bars never animate, so the script never moves on by itself */
+@media (prefers-reduced-motion: reduce) {
+  .recap-bars .now::after { animation: none; width: 100%; }
+  .recap-pause { display: none; }
+}
+
 @media (max-width: 600px) {
   .bday-banner-body {
     flex-wrap: wrap;

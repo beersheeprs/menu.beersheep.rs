@@ -67,6 +67,56 @@
         },
         "serving": "{volume} serving"
     },
+    "recap": {
+        "title": "Beersheep Garden: our year in beer",
+        "desc": "A year of Beersheep Garden in beer: countries, breweries, styles and a few records.",
+        "open": "Our year in beer",
+        "close": "Close",
+        "prev": "Previous",
+        "next": "Next",
+        "pause": "Pause",
+        "play": "Play",
+        "progress": "{n} of {total}",
+        "cover": {
+            "eyebrow": "Beersheep Garden",
+            "title": "Our year in beer",
+            "text": "We're turning {age}. Here's what we poured, opened and tasted together.",
+            "hint": "Tap to continue"
+        },
+        "numbers": {
+            "title": "The year in numbers"
+        },
+        "friends": {
+            "title": "Old friends",
+            "text": "Among our first beers, and on the menu today."
+        },
+        "countries": {
+            "title": "Around the world",
+            "text": "Where our beers came from. {name} leads with {value}."
+        },
+        "breweries": {
+            "title": "Brewery of the year",
+            "text": "{name}: {value} different beers."
+        },
+        "styles": {
+            "title": "Style of the year",
+            "text": "{name}: {value} different beers."
+        },
+        "records": {
+            "title": "Record breakers",
+            "rated": "Highest Untappd rating",
+            "strongest": "Strongest"
+        },
+        "thanks": {
+            "title": "Thank you!",
+            "text": "For every glass, every visit and every good evening.",
+            "checkins": "Untappd check-ins",
+            "guests": "people checked in",
+            "party": "See you at the party: {date}, from {start}",
+            "link": "Birthday party",
+            "counted": "Beers counted from our menus, as of {counted}."
+        }
+    },
     "birthday": {
         "title": "Beersheep Garden's {ordinal} Birthday Party",
         "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden. You're invited!",

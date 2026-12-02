@@ -1,0 +1,125 @@
+{
+    "date": "2026-12-26",
+    "counted": "2026-12-02",
+    "oldFriends": [
+        {
+            "untappd_id": 1561273,
+            "name": "Hoptopod",
+            "brewery": "Dogma Brewery",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-1561273_e7c00_hd.jpeg"
+        },
+        {
+            "untappd_id": 4367004,
+            "name": "Ernest",
+            "brewery": "Ravangrad",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-4367004_27208_hd.jpeg"
+        },
+        {
+            "untappd_id": 4174939,
+            "name": "Salto Stout",
+            "brewery": "Salto Pivo",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-4174939_5daf2_hd.jpeg"
+        },
+        {
+            "untappd_id": 1046298,
+            "name": "Noa Pecan Mud Cake Stout",
+            "brewery": "Omnipollo",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-1046298_21146_hd.jpeg"
+        }
+    ],
+    "countries": [
+        {
+            "name": "Serbia",
+            "value": 106
+        },
+        {
+            "name": "Belgium",
+            "value": 40
+        },
+        {
+            "name": "Germany",
+            "value": 27
+        },
+        {
+            "name": "Sweden",
+            "value": 22
+        },
+        {
+            "name": "United Kingdom",
+            "value": 18
+        }
+    ],
+    "breweries": [
+        {
+            "name": "Dogma Brewery",
+            "value": 36
+        },
+        {
+            "name": "Omnipollo",
+            "value": 19
+        },
+        {
+            "name": "Sierra Nevada Brewing Co.",
+            "value": 11
+        },
+        {
+            "name": "Ravangrad",
+            "value": 11
+        },
+        {
+            "name": "Vault City Brewing",
+            "value": 11
+        },
+        {
+            "name": "MEHANIKA",
+            "value": 11
+        }
+    ],
+    "styles": [
+        {
+            "name": "IPA",
+            "value": 75
+        },
+        {
+            "name": "Sour",
+            "value": 44
+        },
+        {
+            "name": "Stout",
+            "value": 25
+        },
+        {
+            "name": "Pale Ale",
+            "value": 17
+        },
+        {
+            "name": "Lager",
+            "value": 12
+        }
+    ],
+    "topRated": [
+        {
+            "untappd_id": 4680,
+            "name": "Trappist Westvleteren 12",
+            "brewery": "Brouwerij De Sint-Sixtusabdij van Westvleteren",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-4680_83267_hd.jpeg",
+            "value": 4.45
+        }
+    ],
+    "strongest": [
+        {
+            "untappd_id": 5313825,
+            "name": "DDF M*rs",
+            "brewery": "Vault City Brewing",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-5313825_0f0a9_hd.jpeg",
+            "value": 15.5
+        },
+        {
+            "untappd_id": 6561572,
+            "name": "Coffee Culture (Cellar Series)",
+            "brewery": "Põhjala",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-6561572_6e2e9_hd.jpeg",
+            "value": 15.5
+        }
+    ]
+}

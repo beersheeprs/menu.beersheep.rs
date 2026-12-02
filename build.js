@@ -354,6 +354,29 @@ function birthdayPlan(config, now = new Date()) {
     };
 }
 
+// "Our year in beer" (/birthday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
+// party it was counted for (same `date` as the birthday).
+const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
+const RECAP_LISTS = ['oldFriends', 'countries', 'breweries', 'styles', 'topRated', 'strongest'];
+
+/** src/data/recap.json → the recap of this birthday, or null when it belongs to another one. Throws on a bad file. */
+function recapPlan(config, birthday) {
+    if (!config || !birthday || config.date !== birthday.date) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(config.counted || '')) throw new Error('counted must be "YYYY-MM-DD"');
+    for (const key of RECAP_LISTS) {
+        if (!Array.isArray(config[key]) || !config[key].every((x) => x && x.name)) throw new Error(`${key} must be a list of named entries`);
+    }
+    for (const key of ['countries', 'breweries', 'styles']) {
+        if (!config[key].length || !config[key].every((x) => x.value > 0)) throw new Error(`${key} must have positive values`);
+    }
+    return config;
+}
+
+/** Garden beers on the menu now, by Untappd ID: the "old friends" card only lists these */
+function onMenuIds(...beers) {
+    return new Set(beers.flat().map((b) => Number(/\/(\d+)\/?$/.exec(b.untappd_url || '')?.[1])).filter(Boolean));
+}
+
 /** Plural form of an i18n key (`<key>.one`, `.few`, `.other`…) for n, falling back to `.other` */
 function plural(t, code, key, n, type = 'cardinal') {
     const category = new Intl.PluralRules(code, { type }).select(n);
@@ -699,6 +722,24 @@ async function build() {
             birthday = null;
         }
 
+        // The recap belongs to the birthday page; a bad file skips only the recap
+        let recapTemplate = null;
+        let recap = null;
+        try {
+            // RECAP_DATA (same JSON) replaces the file: CI
+            const raw = process.env.RECAP_DATA || fs.readFileSync(RECAP_FILE, 'utf8');
+            recap = recapPlan(JSON.parse(raw), birthday);
+            if (recap) {
+                recapTemplate = fs.readFileSync(path.join(__dirname, 'src/recap.ejs'), 'utf8');
+                const menu = onMenuIds(beerData, bottleSections.flatMap((s) => s.beers));
+                recap.oldFriends = recap.oldFriends.filter((b) => menu.has(b.untappd_id));
+                await addThumbnails([...recap.oldFriends, ...recap.topRated, ...recap.strongest], distDir);
+            }
+        } catch (error) {
+            console.warn(`Recap: ${error.message} — skipping the recap page`);
+            recap = null;
+        }
+
         const render = async (template, data) => {
             // EJS reads options (filename: base path for include()) only from the third argument
             const html = ejs.render(template, data, { filename: data.filename });
@@ -793,6 +834,7 @@ async function build() {
                     const birthdayHtml = await render(birthdayTemplate, {
                         ...common,
                         birthday: bday,
+                        hasRecap: !!recap,
                         // Not indexed before the campaign starts
                         isPublic: locale.public && birthday.announced,
                         ldJson: ldJson(bday, 'birthday', t, base, localize),
@@ -808,6 +850,27 @@ async function build() {
                     );
                 } catch (error) {
                     console.warn(`Birthday: rendering failed for "${code}" (${error.message}) — skipping`);
+                }
+            }
+            if (birthday && recap) {
+                try {
+                    const bday = localizeBirthday(birthday, code, t);
+                    const recapHtml = await render(recapTemplate, {
+                        ...common,
+                        birthday: bday,
+                        recap,
+                        isPublic: locale.public && birthday.announced,
+                        counted: new Intl.DateTimeFormat(code === 'sr' ? 'sr-Cyrl-RS' : 'en-GB', {
+                            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+                        }).format(new Date(recap.counted)),
+                        pageType: 'recap',
+                        pagePath: '/birthday/recap/',
+                        filename: 'src/recap.ejs',
+                    });
+                    fs.mkdirSync(path.join(outDir, 'birthday', 'recap'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'birthday', 'recap', 'index.html'), recapHtml);
+                } catch (error) {
+                    console.warn(`Recap: rendering failed for "${code}" (${error.message}) — skipping`);
                 }
             }
             // The page used to live at /bottles.html — keep old links and bookmarks working
@@ -932,6 +995,8 @@ module.exports = {
     mapDrinkSections,
     birthdayPlan,
     localizeBirthday,
+    recapPlan,
+    onMenuIds,
     birthdayIcs,
     birthdayGoogleUrl,
 };
