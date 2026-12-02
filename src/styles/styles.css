@@ -1785,6 +1785,17 @@ header {
 .is-paused .recap-bars .now::after { animation-play-state: paused; }
 @keyframes recap-fill { to { width: 100%; } }
 
+.recap-head {
+  position: absolute; z-index: 2; top: 22px; left: 12px; right: 120px; height: 44px;
+  display: flex; align-items: center; gap: 9px;
+  font-size: 0.85rem; font-weight: 700; line-height: 1.2; pointer-events: none;
+}
+.recap-head img { flex: none; width: 30px; height: 30px; border-radius: 50%; box-shadow: 0 0 0 2px currentColor; }
+/* A scrolled tall card would run its text under the name */
+.is-scrolled .recap-head { visibility: hidden; }
+/* The header says it already (the stacked no-JS page has no header) */
+.is-story .recap-eyebrow { display: none; }
+
 .recap-top { position: absolute; z-index: 3; top: 22px; right: 8px; display: flex; }
 .recap-nav { position: absolute; z-index: 3; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; }
 .recap-btn {

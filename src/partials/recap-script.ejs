@@ -37,10 +37,11 @@
     settle();
     if (i !== old || !bars.querySelector('.now')) {
       [].forEach.call(bars.children, function(b, k){ b.className = k < now ? 'done' : k === now ? 'now' : ''; });
-      bars.style.color = getComputedStyle(cards[now]).color;
+      bars.parentNode.style.color = getComputedStyle(cards[now]).color;
       prev.disabled = now === 0;
       next.disabled = now === cards.length - 1;
       cards[now].scrollTop = 0;
+      main.classList.remove('is-scrolled');
     }
     // Reduced motion: only a swipe finishes its own movement; taps, keys and buttons switch at once
     if (still.matches && !dx || !cards[0].animate) return;
@@ -75,6 +76,7 @@
     pause.setAttribute('aria-label', p ? text.play : text.pause);
   }
   bars.addEventListener('animationend', function(){ if (now < cards.length - 1) show(now + 1); });
+  main.addEventListener('scroll', function(){ main.classList.toggle('is-scrolled', cards[now].scrollTop > 10); }, true);
   prev.addEventListener('click', function(){ show(now - 1); });
   next.addEventListener('click', function(){ show(now + 1); });
   pause.addEventListener('click', function(){ setPaused(!paused); });
