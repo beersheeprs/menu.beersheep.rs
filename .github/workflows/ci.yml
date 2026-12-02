@@ -67,8 +67,8 @@ jobs:
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }
           done
-          # Untappd check-ins in the garden footers (incl. 404), never on the store
+          # Untappd check-ins block above the garden footers (incl. 404), never on the store
           for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html; do
-            grep -q 'footer-checkins' "dist/$page" || { echo "::error::no check-ins in dist/$page"; exit 1; }
+            grep -q 'checkins-title' "dist/$page" || { echo "::error::no check-ins in dist/$page"; exit 1; }
           done
-          ! grep -q 'footer-checkins' dist/store/index.html || { echo "::error::check-ins on the store page"; exit 1; }
+          ! grep -q 'checkins-title' dist/store/index.html || { echo "::error::check-ins on the store page"; exit 1; }

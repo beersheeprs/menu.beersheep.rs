@@ -110,7 +110,7 @@ Priority order in `src/partials/snippet.ejs`:
 ## Untappd check-ins (garden footer)
 
 - **Data:** the garden's public Untappd "Venue Stats" (Total, Unique, Monthly = last 4 weeks). No Untappd API key exists: menu-feeder reads them from the venue page it already scrapes and POSTs them to the Worker's `/checkins` on every run (menu changed or not); `fetchCheckins()` in `build.js` reads `API_ORIGIN/checkins` → `{ updated_at, venue: { url, total, unique_users, month } }` (`checkinVenue` in templates). `CHECKIN_DATA` (same JSON) replaces it (CI: `test/fixtures/checkins.json`).
-- **Shown:** one line in `footer.ejs` on the garden pages (taps, bottles, drinks, 404), not the store or beta themes; no buttons. Numbers only change on the next deploy.
+- **Shown:** a block just above the footer (`footer.ejs`, `.checkins`): "Beersheep Garden on Untappd" and three big green numbers. Garden pages only (taps, bottles, drinks, 404), not the store or beta themes; no buttons or links. Numbers only change on the next deploy.
 - **Optional:** a 404 (before the first feed) or any error logs `Check-ins: …` and the footer just leaves the line out. CI fails on that warning.
 - Untappd doesn't expose per-beer check-ins at a venue, and logged out shows only the last 5 check-ins, so there are no per-beer counts. Untappd pages can't be iframed (`X-Frame-Options: SAMEORIGIN`).
 - Serbian: "чекинови" (not "чекирања").
@@ -187,7 +187,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 | `snippet.ejs` | Single beer card (image, name, style, ABV, prices, rating) |
 | `ld-json.ejs` | Inlines the `<script type="application/ld+json">` block |
 | `scroll-top.ejs` | Fixed scroll-to-top button + CSS scroll-progress ring |
-| `footer.ejs` | Untappd check-in stats line on garden pages (`checkinVenue`); venue name, address and Instagram from `venue` (garden: @beersheepgarden, store: @beersheep_), "Also visit" link to `otherVenue` (store → garden; garden → store whenever the store page is built), Telegram/Facebook links (rendered via `include()`, so `t()` works) |
+| `footer.ejs` | Untappd check-ins block above the footer on garden pages (`checkinVenue`); venue name, address and Instagram from `venue` (garden: @beersheepgarden, store: @beersheep_), "Also visit" link to `otherVenue` (store → garden; garden → store whenever the store page is built), Telegram/Facebook links (rendered via `include()`, so `t()` works) |
 | `gtag.ejs` | Google Analytics snippet (injected only in production) |
 | `cftag.ejs` | Cloudflare Web Analytics beacon (injected only in production) |
 
