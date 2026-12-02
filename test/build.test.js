@@ -292,3 +292,75 @@ test('drinks ld-json: bar with a Menu, nested whisky sections, unique ids, price
         assert.equal(byName['Schweppes Tonic Water'].priceSpecification[0].referenceQuantity.value, 0.25, 'bottle volume');
     }
 });
+
+// Untappd check-ins are optional: every no-data path returns null and never throws
+{
+    const { fetchCheckins } = require('../build');
+    const GOOD = { venue: { url: 'https://untappd.com/v/x/1', total: 2558, unique_users: 373, month: 268 } };
+
+    const withFetch = async (impl, fn) => {
+        const saved = globalThis.fetch;
+        globalThis.fetch = impl;
+        try {
+            return await fn();
+        } finally {
+            globalThis.fetch = saved;
+        }
+    };
+    const withEnv = async (value, fn) => {
+        const saved = process.env.CHECKIN_DATA;
+        if (value === undefined) delete process.env.CHECKIN_DATA;
+        else process.env.CHECKIN_DATA = value;
+        try {
+            return await fn();
+        } finally {
+            if (saved === undefined) delete process.env.CHECKIN_DATA;
+            else process.env.CHECKIN_DATA = saved;
+        }
+    };
+    const json = (status, body) => async () => new Response(JSON.stringify(body), { status });
+
+    test('fetchCheckins: no API_ORIGIN → null', async () => {
+        await withEnv(undefined, async () => assert.equal(await fetchCheckins(undefined), null));
+    });
+
+    test('fetchCheckins: 404 (nothing fed yet) → null', async () => {
+        await withEnv(undefined, () =>
+            withFetch(json(404, { error: 'no stats yet' }), async () =>
+                assert.equal(await fetchCheckins('https://api.test'), null)
+            )
+        );
+    });
+
+    test('fetchCheckins: 500, network error or bad JSON → null', async () => {
+        await withEnv(undefined, async () => {
+            await withFetch(json(500, {}), async () => assert.equal(await fetchCheckins('https://api.test'), null));
+            await withFetch(
+                async () => {
+                    throw new TypeError('fetch failed');
+                },
+                async () => assert.equal(await fetchCheckins('https://api.test'), null)
+            );
+            await withFetch(
+                async () => new Response('<html>', { status: 200 }),
+                async () => assert.equal(await fetchCheckins('https://api.test'), null)
+            );
+        });
+    });
+
+    test('fetchCheckins: data without a usable total → null', async () => {
+        await withEnv(undefined, async () => {
+            for (const body of [{}, { venue: null }, { venue: { total: 0 } }, { venue: { total: '2558' } }]) {
+                await withFetch(json(200, body), async () => assert.equal(await fetchCheckins('https://api.test'), null));
+            }
+        });
+        await withEnv('not json', async () => assert.equal(await fetchCheckins(undefined), null));
+    });
+
+    test('fetchCheckins: good data from the API or CHECKIN_DATA', async () => {
+        await withEnv(undefined, () =>
+            withFetch(json(200, GOOD), async () => assert.deepEqual(await fetchCheckins('https://api.test'), GOOD))
+        );
+        await withEnv(JSON.stringify(GOOD), async () => assert.deepEqual(await fetchCheckins(undefined), GOOD));
+    });
+}

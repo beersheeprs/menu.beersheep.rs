@@ -97,17 +97,26 @@ function mapApiBeer(apiBeer) {
  * month = Untappd's "Monthly" (last 4 weeks).
  * Optional: no data, a 404 or any error → null, and the pages build without check-ins.
  */
+/** The check-ins JSON when it has a usable garden total, else null (with a warning) */
+function validCheckins(data) {
+    if (Number.isInteger(data?.venue?.total) && data.venue.total > 0) return data;
+    console.warn('Check-ins: no usable venue total in the data — building without them');
+    return null;
+}
+
 async function fetchCheckins(apiOrigin) {
     try {
         if (process.env.CHECKIN_DATA) {
             console.log('Check-ins: using CHECKIN_DATA env var');
-            return JSON.parse(process.env.CHECKIN_DATA);
+            return validCheckins(JSON.parse(process.env.CHECKIN_DATA));
         }
         if (!apiOrigin) return null;
-        const res = await fetch(`${apiOrigin}/checkins`);
+        // A slow Worker must not hold up the deploy
+        const res = await fetch(`${apiOrigin}/checkins`, { signal: AbortSignal.timeout(10000) });
+        // 404: no stats fed yet — not a problem, nothing to warn about
         if (res.status === 404) return null;
         if (!res.ok) throw new Error(`API returned ${res.status}`);
-        return await res.json();
+        return validCheckins(await res.json());
     } catch (error) {
         console.warn(`Check-ins: ${error.message} — building without them`);
         return null;
@@ -672,6 +681,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+    fetchCheckins,
     BETA_THEMES,
     mapApiBeer,
     parseVolumeMl,
