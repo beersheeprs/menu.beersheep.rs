@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+
+<head>
+    <%# Must come first: browsers only look for the charset in the first 1024 bytes %>
+    <meta charset="utf-8">
+    <% if (process.env.NODE_ENV === 'production' && !theme) { %>
+        <%- partials.gtag %>
+        <%- partials.cftag %>
+    <% } %>
+    <link rel="stylesheet" href="/styles.css" fetchpriority="high">
+    <link rel="prefetch" href="<%= base %>/" as="document">
+    <%- include('partials/head', {pageType}) %>
+    <meta property="og:updated_time" content="<%= buildDate.toISOString() %>" />
+</head>
+
+<%# A faint pattern of BeerSheep sheep behind the page (styles.css .bday-body) %>
+<body class="bday-body">
+    <%- iconSprite %>
+    <div class="container">
+        <%- include('partials/header', {pageType}) %>
+        <%- include('partials/ld-json', {ldJson}) %>
+        <main class="bday-page" data-bday data-date="<%= birthday.date %>" data-from="<%= birthday.fromIso %>" data-until="<%= birthday.untilIso %>">
+            <section class="bday-hero">
+                <div class="bunting" aria-hidden="true"></div>
+                <div class="bday-badge" aria-hidden="true">
+                    <span class="bday-badge-age"><%= birthday.age %></span>
+                    <span class="bday-badge-label"><%= birthday.years %></span>
+                </div>
+                <p class="bday-eyebrow"><%= t('birthday.eyebrow') %></p>
+                <p class="bday-lead"><%= t('birthday.lead', birthday.vars) %></p>
+                <p class="bday-countdown bday-countdown-big"></p>
+            </section>
+
+            <% if (birthday.stats.length) { %>
+            <section class="bday-stats" aria-labelledby="bday-stats-title">
+                <h2 class="section-header" id="bday-stats-title"><%= t('birthday.stats') %></h2>
+                <ul class="bday-stats-list">
+                    <% birthday.stats.forEach(function(stat) { %>
+                        <li><span class="bday-stat-value"><%= stat.value %></span><span class="bday-stat-label"><%= stat.label %></span></li>
+                    <% }) %>
+                </ul>
+            </section>
+            <% } %>
+
+            <dl class="bday-facts<%= birthday.music ? ' bday-facts-3' : '' %>">
+                <div class="bday-fact">
+                    <dt><%- icon('clock') %> <%= t('birthday.when') %></dt>
+                    <dd>
+                        <time datetime="<%= birthday.startIso %>"><%= birthday.vars.date %></time><br>
+                        <%= birthday.end ? t('birthday.timeRange', birthday.vars) : t('birthday.fromTime', birthday.vars) %>
+                    </dd>
+                </div>
+                <div class="bday-fact">
+                    <dt><%- icon('location-dot') %> <%= t('birthday.where') %></dt>
+                    <dd>
+                        <%= venue.name %><br><%= t(venue.addressKey) %><br>
+                        <a href="https://maps.app.goo.gl/z2qo5YZfdFaiDu4n7" target="_blank" rel="noopener noreferrer"><%= t('birthday.map') %></a>
+                    </dd>
+                </div>
+                <% if (birthday.music) { %>
+                <div class="bday-fact">
+                    <dt><%- icon('music') %> <%= t('birthday.music') %></dt>
+                    <dd><%= birthday.music %><br><span class="bday-fact-note"><%= t('birthday.musicNote', birthday.vars) %></span></dd>
+                </div>
+                <% } %>
+            </dl>
+
+            <%# A program list only when there is one; with neither a list nor music, "coming soon" %>
+            <% if (birthday.program.length) { %>
+            <section class="bday-program">
+                <h2 class="section-header"><%= t('birthday.program') %></h2>
+                <ul class="bday-program-list">
+                    <% birthday.program.forEach(function(item) { %>
+                        <li><% if (item.time) { %><span class="bday-program-time"><%= item.time %></span><% } %><span><%= item.text %></span></li>
+                    <% }) %>
+                </ul>
+            </section>
+            <% } else if (!birthday.music) { %>
+            <p class="bday-program-soon"><%= t('birthday.programSoon') %></p>
+            <% } %>
+
+            <div class="bday-actions">
+                <%# Google link for Android and in-app browsers; the .ics for Apple/Outlook. No `download`
+                    attribute: iOS Safari would save the file to Files instead of offering "Add to Calendar". %>
+                <a class="bday-button" href="<%= birthday.googleCalendarUrl %>" target="_blank" rel="noopener noreferrer"><%- icon('calendar-plus') %> <%= t('birthday.addToGoogle') %></a>
+                <a class="bday-button" href="<%= base %>/birthday/beersheep-garden-birthday.ics"><%- icon('calendar-plus') %> <%= t('birthday.addToIcs') %></a>
+                <a class="bday-button bday-button-ghost" href="<%= base %>/"><%- icon('beer') %> <%= t('birthday.seeTaps') %></a>
+            </div>
+        </main>
+        <%- include('partials/birthday-script') %>
+    </div>
+    <%- include('partials/footer') %>
+    <div style="display: none;"><%= buildDate.toUTCString() %></div>
+</body>
+
+</html>

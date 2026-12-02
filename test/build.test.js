@@ -14,6 +14,10 @@ const {
     lastModifiedIso,
     buildMeta,
     mapDrinkSections,
+    birthdayPlan,
+    localizeBirthday,
+    birthdayIcs,
+    birthdayGoogleUrl,
 } = require('../build');
 const list = require('./fixtures/list.json');
 const store = require('./fixtures/store.json');
@@ -291,6 +295,101 @@ test('drinks ld-json: bar with a Menu, nested whisky sections, unique ids, price
         assert.equal(byName['Caol Ila 12'].priceSpecification[0].referenceQuantity.value, 0.025, 'section serving');
         assert.equal(byName['Schweppes Tonic Water'].priceSpecification[0].referenceQuantity.value, 0.25, 'bottle volume');
     }
+});
+
+const party = { date: '2026-12-19', start: '18:00', end: '01:00', age: 1, announceDays: 5, program: [] };
+
+test('birthdayPlan: off without a date, Belgrade times, banner window, gone a week after', () => {
+    assert.equal(birthdayPlan({ ...party, date: null }), null);
+    const before = birthdayPlan(party, new Date('2026-12-01T12:00:00Z'));
+    assert.equal(before.startIso, '2026-12-19T18:00:00+01:00');
+    assert.equal(before.endIso, '2026-12-20T01:00:00+01:00'); // an end before the start is after midnight
+    assert.equal(before.fromIso, '2026-12-14T00:00:00+01:00');
+    assert.equal(before.announced, false);
+    assert.equal(before.bannerShown, false);
+    const during = birthdayPlan(party, new Date('2026-12-14T00:00:00+01:00'));
+    assert.equal(during.announced, true);
+    assert.equal(during.bannerShown, true);
+    assert.equal(birthdayPlan(party, new Date('2026-12-20T01:00:00+01:00')).past, true);
+    assert.equal(birthdayPlan(party, new Date('2026-12-28T00:00:00+01:00')), null);
+    // Summer time
+    assert.equal(birthdayPlan({ ...party, date: '2026-06-20' }, new Date('2026-06-01')).startIso, '2026-06-20T18:00:00+02:00');
+    // No end: the banner runs to 04:00 the next morning
+    assert.equal(birthdayPlan({ ...party, end: null }, new Date('2026-12-01')).untilIso, '2026-12-20T04:00:00+01:00');
+});
+
+test('birthdayPlan rejects an incomplete config', () => {
+    assert.throws(() => birthdayPlan({ ...party, date: '19.12.2026' }));
+    assert.throws(() => birthdayPlan({ ...party, start: null }));
+    assert.throws(() => birthdayPlan({ ...party, age: null }));
+});
+
+test('src/data/birthday.json is valid', () => {
+    const config = require('../src/data/birthday.json');
+    assert.doesNotThrow(() => birthdayPlan(config, new Date('2000-01-01')));
+});
+
+test('localizeBirthday: ordinals, plural years, localized program', () => {
+    const plan = birthdayPlan({ ...party, age: 2, program: [{ time: '20:00', text: 'Cake', text_sr: 'Торта' }] }, new Date('2026-12-01'));
+    const en = localizeBirthday(plan, 'en', makeT('en'));
+    assert.equal(en.vars.ordinal, '2nd');
+    assert.equal(en.years, 'years');
+    assert.equal(en.vars.date, 'Saturday 19 December');
+    assert.equal(makeT('en')('birthday.h1', en.vars), 'Beersheep Garden turns 2!');
+    const sr = localizeBirthday(plan, 'sr', makeT('sr'));
+    assert.equal(sr.vars.ordinal, '2.');
+    assert.equal(sr.years, 'године');
+    assert.equal(sr.program[0].text, 'Торта');
+    assert.equal(localizeBirthday({ ...plan, age: 3 }, 'en', makeT('en')).vars.ordinal, '3rd');
+    assert.equal(localizeBirthday({ ...plan, age: 11 }, 'en', makeT('en')).vars.ordinal, '11th');
+});
+
+test('birthdayIcs: UTC times, escaped and folded lines', () => {
+    const plan = birthdayPlan(party, new Date('2026-12-01'));
+    const ics = birthdayIcs(localizeBirthday(plan, 'sr', makeT('sr')), makeT('sr'), 'https://menu.beersheep.rs/sr/birthday/');
+    assert.match(ics, /\r\nDTSTART:20261219T170000Z\r\n/);
+    assert.match(ics, /\r\nDTEND:20261220T000000Z\r\n/);
+    for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
+});
+
+test('birthday ld-json is an Event at the garden', () => {
+    const ldJson = require('../src/ld-json');
+    const plan = localizeBirthday(birthdayPlan(party, new Date('2026-12-01')), 'en', makeT('en'));
+    const [event] = ldJson(plan, 'birthday', makeT('en'), '', makeLocalize('en'));
+    assert.equal(event['@type'], 'Event');
+    assert.equal(event.startDate, '2026-12-19T18:00:00+01:00');
+    assert.equal(event.location.address.streetAddress, 'Kneginje Zorke 3');
+});
+
+test('birthdayGoogleUrl: UTC dates, a 4-hour default end', () => {
+    const t = makeT('en');
+    const url = new URL(birthdayGoogleUrl(localizeBirthday(birthdayPlan(party, new Date('2026-12-01')), 'en', t), t, 'https://menu.beersheep.rs/birthday/'));
+    assert.equal(url.searchParams.get('dates'), '20261219T170000Z/20261220T000000Z');
+    const noEnd = localizeBirthday(birthdayPlan({ ...party, end: null }, new Date('2026-12-01')), 'en', t);
+    assert.equal(new URL(birthdayGoogleUrl(noEnd, t, '')).searchParams.get('dates'), '20261219T170000Z/20261219T210000Z');
+});
+
+test('birthday music: localized name in the vars, performer in ld-json', () => {
+    const ldJson = require('../src/ld-json');
+    const plan = birthdayPlan({ ...party, music: 'Vladimir Dragaš', music_sr: 'Владимир Драгаш' }, new Date('2026-12-01'));
+    assert.equal(localizeBirthday(plan, 'en', makeT('en')).vars.music, 'Vladimir Dragaš');
+    const sr = localizeBirthday(plan, 'sr', makeT('sr'));
+    assert.equal(makeT('sr')('birthday.musicBy', sr.vars), 'Музика: Владимир Драгаш');
+    const [event] = ldJson(sr, 'birthday', makeT('sr'), '/sr', makeLocalize('sr'));
+    assert.deepEqual(event.performer, { '@type': 'Person', name: 'Владимир Драгаш' });
+    assert.throws(() => birthdayPlan({ ...party, music: 42 }));
+});
+
+test('birthday stats: optional, localized labels, incomplete entries skipped', () => {
+    const plan = birthdayPlan({ ...party, stats: [
+        { value: 120, label: 'breweries', label_sr: 'пивара' },
+        { value: '', label: 'no value' },
+        { value: '5' },
+    ] }, new Date('2026-12-01'));
+    assert.deepEqual(localizeBirthday(plan, 'en', makeT('en')).stats, [{ value: '120', label: 'breweries' }]);
+    assert.deepEqual(localizeBirthday(plan, 'sr', makeT('sr')).stats, [{ value: '120', label: 'пивара' }]);
+    assert.deepEqual(birthdayPlan(party, new Date('2026-12-01')).stats, []);
+    assert.throws(() => birthdayPlan({ ...party, stats: 'lots' }));
 });
 
 // Untappd check-ins are optional: every no-data path returns null and never throws

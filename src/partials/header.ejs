@@ -1,5 +1,6 @@
 <header>
-    <h1><%= t(pageType === 'bottles' || pageType === 'store' || pageType === 'drinks' ? pageType + '.h1' : pageType === '404' ? 'notFound.h1' : 'taps.h1') %></h1>
+    <% var hasBirthday = typeof birthday !== 'undefined' && birthday; %>
+    <h1><%= t(['bottles', 'store', 'drinks', 'birthday'].indexOf(pageType) >= 0 ? pageType + '.h1' : pageType === '404' ? 'notFound.h1' : 'taps.h1', hasBirthday ? birthday.vars : {}) %></h1>
     <%- include('nav') %>
     <% if (!theme) { %>
     <%# Light/dark switcher (applyColorScheme is defined in head.ejs; not on beta themes) %>
@@ -25,3 +26,7 @@
     </script>
     <% } %>
 </header>
+<%# Garden birthday banner (src/data/birthday.json) on the garden menus, not on the store or beta themes %>
+<% if (hasBirthday && ['taps', 'bottles', 'drinks'].indexOf(pageType) >= 0) { %>
+<%- include('birthday-banner') %>
+<% } %>

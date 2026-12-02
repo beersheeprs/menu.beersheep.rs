@@ -1,10 +1,15 @@
 <%
 var origin = 'https://menu.beersheep.rs';
-var pageKey = pageType === 'bottles' || pageType === 'store' || pageType === 'drinks' ? pageType : pageType === '404' ? 'notFound' : 'taps';
-var pageTitle = t(pageKey + '.title');
-var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc');
+var pageKey = ['bottles', 'store', 'drinks', 'birthday'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
+// {age}, {ordinal}, {date}… for the birthday strings (ignored by the others)
+var tVars = typeof birthday !== 'undefined' && birthday ? birthday.vars : {};
+var pageTitle = t(pageKey + '.title', tVars);
+var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars);
 var pageUrl = origin + base + pagePath;
 var metaKey = pageType === 'store' ? 'store' : 'meta';
+// The birthday page has its own link preview (design/birthday/og-<lang>.png, exported from VectorCraft)
+var ogImage = pageType === 'birthday' ? origin + '/birthday-og' + (lang === 'sr' ? '-sr' : '') + '.png' : origin + '/og-image.png';
+var ogImageAlt = pageType === 'birthday' ? pageTitle : 'Beersheep Garden logo';
 %>
 <meta name="keywords" content="<%= t(metaKey + '.keywords') %>" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,14 +29,14 @@ var metaKey = pageType === 'store' ? 'store' : 'meta';
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="<%= t(metaKey + '.siteName') %>">
 <meta property="og:locale" content="<%= t('meta.ogLocale') %>">
-<meta property="og:image" content="<%= origin %>/og-image.png" />
+<meta property="og:image" content="<%= ogImage %>" />
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Beersheep Garden logo">
+<meta property="og:image:alt" content="<%= ogImageAlt %>">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<%= pageTitle %>">
 <meta name="twitter:description" content="<%= pageDesc %>">
-<meta name="twitter:image" content="<%= origin %>/og-image.png">
+<meta name="twitter:image" content="<%= ogImage %>">
 <%# Beta design previews (/beta/) must never be indexed, nor their links followed %>
 <meta name="robots" content="<%= theme ? 'noindex, nofollow' : isPublic ? 'index, follow' : 'noindex, follow' %>">
 <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
