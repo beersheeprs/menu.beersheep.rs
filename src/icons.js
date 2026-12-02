@@ -14,6 +14,7 @@ const ICONS = {
     'location-dot': solid.faLocationDot,
     clock: solid.faClock,
     music: solid.faMusic,
+    'circle-check': solid.faCircleCheck,
     telegram: brands.faTelegram,
     instagram: brands.faSquareInstagram,
     facebook: brands.faSquareFacebook,

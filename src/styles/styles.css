@@ -1261,6 +1261,82 @@ header {
   letter-spacing: 0.5px;
 }
 
+/* Untappd check-ins at the garden: block above the footer (footer.ejs) */
+.checkins {
+  margin: 40px auto 0;
+  max-width: 720px;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--c-line);
+  border-radius: 12px;
+  background: var(--c-surface);
+  box-shadow: var(--c-shadow);
+  text-align: center;
+}
+
+.checkins-title {
+  margin: 0 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.checkins-title .icon {
+  color: var(--c-accent);
+}
+
+.checkins-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 12px;
+}
+
+.checkins-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checkins-stat + .checkins-stat {
+  border-left: 1px solid var(--c-line);
+}
+
+.checkins-stat b {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--c-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.checkins-stat span {
+  font-size: 0.85rem;
+  color: var(--c-text);
+}
+
+/* The footer sits closer to the block than to the menu */
+.checkins + .footer {
+  margin-top: 24px;
+}
+
+@media (max-width: 480px) {
+  .checkins {
+    padding: 18px 10px 16px;
+  }
+
+  .checkins-stats {
+    gap: 6px;
+  }
+
+  .checkins-stat b {
+    font-size: 1.5rem;
+  }
+
+  .checkins-stat span {
+    font-size: 0.78rem;
+  }
+}
+
 /* Garden birthday (src/data/birthday.json): banner on the garden menus + /birthday/ page.
    Flag colours are fixed (they read on both palettes); everything else uses the --c-* variables. */
 :root {
@@ -1631,6 +1707,10 @@ header {
 }
 
 @media print {
+  .checkins {
+    display: none;
+  }
+
   .bday-banner,
   .bunting,
   .bday-actions {

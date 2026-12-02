@@ -200,5 +200,11 @@
         "United Kingdom": "Уједињено Краљевство",
         "USA": "САД",
         "Wales": "Велс"
+    },
+    "checkins": {
+        "title": "Beersheep Garden на Untappd-у",
+        "total": "чекинова",
+        "people": "људи",
+        "month": "у последње 4 недеље"
     }
 }

@@ -1,3 +1,19 @@
+<%# Untappd check-ins at the garden (build.js: fetchCheckins), above the footer on garden pages only (not /birthday/, which has its own numbers) %>
+<% if (venue.path === '/' && pageType !== 'birthday' && typeof checkinVenue !== 'undefined' && checkinVenue && checkinVenue.total > 0) { %>
+<% var fmt = function (n) { return Number(n).toLocaleString(lang === 'sr' ? 'sr-RS' : 'en-GB'); }; %>
+<section class="checkins" aria-labelledby="checkins-title">
+    <h2 class="checkins-title" id="checkins-title"><%- icon('circle-check') %> <%= t('checkins.title') %></h2>
+    <div class="checkins-stats">
+        <div class="checkins-stat"><b><%= fmt(checkinVenue.total) %></b><span><%= t('checkins.total') %></span></div>
+        <% if (checkinVenue.unique_users > 0) { %>
+        <div class="checkins-stat"><b><%= fmt(checkinVenue.unique_users) %></b><span><%= t('checkins.people') %></span></div>
+        <% } %>
+        <% if (checkinVenue.month > 0) { %>
+        <div class="checkins-stat"><b><%= fmt(checkinVenue.month) %></b><span><%= t('checkins.month') %></span></div>
+        <% } %>
+    </div>
+</section>
+<% } %>
 <div class="footer">
         <p><%= venue.name %></p>
         <p><%= t(venue.addressKey) %></p>
