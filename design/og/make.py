@@ -23,14 +23,14 @@ PAGES = {
         'accent': b.AMBER,
         'en': {
             'kicker': 'BEER STORE',
-            'headline': ['Craft beer', 'to take away'],
-            'sub': 'Bottles & cans from around the world',
+            'headline': ['Bottles', '& cans'],
+            'sub': 'Craft beer, local and imported',
             'where': 'Balkanska 21, Belgrade',
         },
         'sr': {
             'kicker': 'BEER STORE',
-            'headline': ['Крафт пиво', 'за понети'],
-            'sub': 'Флаше и лименке из целог света',
+            'headline': ['Флаше', 'и лименке'],
+            'sub': 'Крафт пиво, домаће и увозно',
             'where': 'Балканска 21, Београд',
         },
     },
