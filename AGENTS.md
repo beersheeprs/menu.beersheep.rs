@@ -71,6 +71,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
 `sizes` (store only): `[{ volume_ml, style }]` (API: `[{ size: "0.5L", style }]`) — the store lists volumes, not prices; each volume keeps its own container icon.  
 `style_group` (store only): filter-chip group from the style prefix (`STYLE_GROUPS` in `build.js`).  
 `abv`: may be null — Untappd menus print "N/A ABV" for both 0% and unknown ABV, so the two can't be told apart. A missing ABV on a `Non-Alcoholic` style shows a "Non-alcoholic" badge (never a made-up 0.0%); any other style shows no ABV badge.  
+`on_tap_since` / `new_until` (taps only): see "New on tap" below.  
 
 ## Image handling
 
@@ -98,6 +99,14 @@ Priority order in `src/partials/snippet.ejs`:
 - **No tabs between venues:** the store is a separate venue, so its page has no On Tap / Bottles & Cans tabs and the garden nav has no store tab. The venues link to each other in the footer only.
 - **Design:** country sections with the jump-to-section nav; search (name/brewery/style, accent-insensitive) and style-group chips, both client-side, shown by the inline script (without JS everything is listed); footer and ld-json use the store's venue (`VENUES` in `build.js`: name + address key).
 - "Beer Store" is a name — never translated in any locale.
+
+## New on tap (taps page)
+
+- A tap gets a "New on tap" badge (`snippet.newOnTap`, `.new-badge`) for `NEW_ON_TAP_DAYS` (7) after it first appears.
+- The API has no such date, so the live site is the memory: each build reads the last deploy's `https://menu.beersheep.rs/api/v1/taps.json` (`fetchPreviousTaps()`) and `markNewOnTap()` carries each beer's `on_tap_since` over (matched by Untappd ID, else name + brewery); a beer not there gets the build time. `PREVIOUS_TAPS` (same JSON) replaces the fetch (CI: `test/fixtures/previous-taps.json`).
+- No usable previous list (fetch failed, empty) or every tap different at once (more than 3 taps) → `on_tap_since: null` for all and no badges, with a `New on tap: …` warning (CI fails on it). `null` = unknown, never new (all taps from before the feature).
+- `new_until` is checked at build and again in the browser (inline script in `index.ejs`), since a page can be older than the badge.
+- A beer that goes off and comes back later is new again.
 
 ## Drinks page (`drinks.ejs`)
 

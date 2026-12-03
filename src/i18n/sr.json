@@ -184,6 +184,7 @@
     "snippet": {
         "alsoOnTap": "има и на точилици",
         "alsoOnTapInGarden": "има и на точилици у Garden-у",
+        "newOnTap": "Ново на точилици",
         "nonAlcoholic": "Безалкохолно",
         "askPrice": "За цену питајте на шанку",
         "rating": "Оцена: {value} од 5",

@@ -182,6 +182,61 @@ function mapStoreSections(apiData) {
         .filter((section) => section.name && section.beers.length > 0);
 }
 
+// "New" badge on the taps page: a beer is new for this many days after it first went on tap.
+// The API keeps no such date, so each build carries it over from the live site's
+// api/v1/taps.json (`on_tap_since`): the deployed site is the memory between builds.
+const NEW_ON_TAP_DAYS = 7;
+const LIVE_TAPS_URL = 'https://menu.beersheep.rs/api/v1/taps.json';
+
+/** Same beer across builds: its Untappd ID, else name + brewery */
+function beerKey(beer) {
+    const id = /\/(\d+)\/?$/.exec(beer.untappd_url || '')?.[1];
+    return id ? `untappd:${id}` : `name:${(beer.name || '').toLowerCase()}|${(beer.brewery || '').toLowerCase()}`;
+}
+
+/**
+ * The taps of the last deploy, from PREVIOUS_TAPS (JSON: CI, local previews) or the live site.
+ * null when unavailable (no badges this build, and no beer gets a date it can't be sure of).
+ */
+async function fetchPreviousTaps() {
+    try {
+        if (process.env.PREVIOUS_TAPS) {
+            console.log('New on tap: using PREVIOUS_TAPS env var');
+            return JSON.parse(process.env.PREVIOUS_TAPS);
+        }
+        // Past the CDN cache, which may still serve the deploy before the last one
+        const res = await fetch(`${LIVE_TAPS_URL}?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) });
+        if (!res.ok) throw new Error(`live taps.json returned ${res.status}`);
+        return await res.json();
+    } catch (error) {
+        console.warn(`New on tap: ${error.message} — no "new" badges this build`);
+        return null;
+    }
+}
+
+/**
+ * Sets `on_tap_since` (ISO, or null = unknown) on each tap and `new_until` (ISO, while the
+ * badge shows) from the previous deploy's taps:
+ *  - on tap before: its date carries over (null for beers from before this feature)
+ *  - not on tap before: now
+ *  - no usable previous list: null for all. Also when every tap would be new at once, which
+ *    is a lost history far more likely than a whole new menu.
+ */
+function markNewOnTap(taps, previous, now = new Date()) {
+    const known = Array.isArray(previous) && previous.length > 0
+        ? new Map(previous.map((b) => [beerKey(b), b.on_tap_since ?? null]))
+        : null;
+    const allNew = known && taps.length > 3 && taps.every((b) => !known.has(beerKey(b)));
+    if (allNew) console.warn('New on tap: no tap matches the last deploy — no "new" badges this build');
+    for (const beer of taps) {
+        const key = beerKey(beer);
+        beer.on_tap_since = !known || allNew ? null : known.has(key) ? known.get(key) : now.toISOString();
+        const until = beer.on_tap_since ? new Date(new Date(beer.on_tap_since).getTime() + NEW_ON_TAP_DAYS * DAY_MS) : null;
+        beer.new_until = until && until > now ? until.toISOString() : null;
+    }
+    return taps;
+}
+
 /**
  * Adds <lastmod> to the sitemap entries whose page changed at a known time (url → ISO 8601);
  * the others get none, since a made-up date is worse than none.
@@ -677,6 +732,9 @@ async function build() {
         // Untappd check-ins at the garden (footer): optional, never fail the build
         const checkins = await fetchCheckins(process.env.API_ORIGIN);
 
+        // The last deploy's taps, for the "new" badges (optional, never fails the build)
+        const previousTaps = await fetchPreviousTaps();
+
         // The store page must never break the garden pages: any failure skips it
         const { sections: storeSections, updatedAt: storeUpdatedAt } = await fetchStoreSections(
             process.env.API_ORIGIN
@@ -685,6 +743,7 @@ async function build() {
         const ldJson = require('./src/ld-json');
         // One timestamp for every page of the build (og:updated_time, hidden build stamp)
         const buildDate = new Date();
+        markNewOnTap(beerData, previousTaps, buildDate);
         const environment = process.env.NODE_ENV || 'development';
         const locales = LOCALES.map(({ code, prefix, public: isPublic }) => ({
             code,
@@ -1027,6 +1086,8 @@ if (require.main === module) {
 
 module.exports = {
     fetchCheckins,
+    markNewOnTap,
+    NEW_ON_TAP_DAYS,
     BETA_THEMES,
     mapApiBeer,
     parseVolumeMl,

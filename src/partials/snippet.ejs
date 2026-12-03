@@ -34,6 +34,10 @@
                 <% if (item.serving_style === 'bottle') { %> <%- icon('wine-bottle') %><% } %>
                 <% } %>
             </div>
+            <% if (item.new_until) { %>
+                <%# Taps only (build.js markNewOnTap); the page's script hides it once data-until passes %>
+                <div class="new-badge" data-until="<%= item.new_until %>"><%= t('snippet.newOnTap') %></div>
+            <% } %>
             <% if (item.on_tap) { %>
                 <div class="on-tap-badge"><%- icon('faucet-drip') %> <%= t(isStore ? 'snippet.alsoOnTapInGarden' : 'snippet.alsoOnTap') %></div>
             <% } %>

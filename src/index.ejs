@@ -38,6 +38,12 @@
         </main>
     </div>
     <%- include('partials/footer') %>
+    <%# "New" badges whose week is over: the page can be older than the badge (no deploy since) %>
+    <script>
+        [].forEach.call(document.querySelectorAll('.new-badge[data-until]'), function (badge) {
+            if (Date.now() >= Date.parse(badge.getAttribute('data-until'))) badge.remove();
+        });
+    </script>
     <div style="display: none;"><%= buildDate.toUTCString() %></div>
 </body>
 
