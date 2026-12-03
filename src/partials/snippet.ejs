@@ -45,7 +45,7 @@
            var isHd = !!item.image_hd_url;
         %>
         <div class="snippet-image<%= isHd ? ' has-hd' : '' %>">
-            <% if (item.untappd_url) { %><a href="<%= item.untappd_url %>" target="_blank" rel="noopener"><% } %>
+            <% if (item.untappd_url) { %><a href="<%= item.untappd_url %>" target="_blank" rel="noopener" aria-label="<%= t('snippet.untappd', { name: item.name }) %> (<%= t('footer.opensNewTab') %>)"><% } %>
             <% if (labelSrc) { %>
                 <%# The first cards are on screen at load: fetch them first instead of lazily %>
                 <img src="<%= labelSrc %>" alt="<%= item.name %>" itemprop="image"
@@ -63,7 +63,8 @@
                 </p>
             <% } %>
             <% if(item.rating) { %>
-                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(1) %>" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
+                <%# role="img": a label on a plain div is ignored, and the dots would be read out %>
+                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(1) %>" role="img" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
                     <meta itemprop="ratingValue" content="<%= item.rating.toFixed(2) %>">
                     <meta itemprop="bestRating" content="5">
                     <div class="circles">● ● ● ● ●</div>

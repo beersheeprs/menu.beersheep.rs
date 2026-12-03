@@ -1,10 +1,10 @@
 <%# The Beer Store is a separate venue: its page has no tabs to the garden pages %>
 <% if (pageType !== 'store') { %>
 <nav class="page-nav" aria-label="<%= t('nav.label') %>">
-    <a href="<%= base %>/" class="nav-link<%= pageType === 'taps' ? ' active' : '' %>"><%= t('nav.taps') %></a>
-    <a href="<%= base %>/bottles/" class="nav-link<%= pageType === 'bottles' ? ' active' : '' %>"><%= t('nav.bottles') %></a>
+    <a href="<%= base %>/" class="nav-link<%= pageType === 'taps' ? ' active' : '' %>"<%- pageType === 'taps' ? ' aria-current="page"' : '' %>><%= t('nav.taps') %></a>
+    <a href="<%= base %>/bottles/" class="nav-link<%= pageType === 'bottles' ? ' active' : '' %>"<%- pageType === 'bottles' ? ' aria-current="page"' : '' %>><%= t('nav.bottles') %></a>
     <% if (typeof hasDrinks !== 'undefined' && hasDrinks) { %>
-    <a href="<%= base %>/drinks/" class="nav-link<%= pageType === 'drinks' ? ' active' : '' %>"><%= t('nav.drinks') %></a>
+    <a href="<%= base %>/drinks/" class="nav-link<%= pageType === 'drinks' ? ' active' : '' %>"<%- pageType === 'drinks' ? ' aria-current="page"' : '' %>><%= t('nav.drinks') %></a>
     <% } %>
 </nav>
 <% } %>

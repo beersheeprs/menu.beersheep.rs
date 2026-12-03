@@ -15,7 +15,6 @@
 
 <body>
     <%- iconSprite %>
-    <%- include('partials/scroll-top') %>
     <div class="container">
         <%- include('partials/header', {pageType}) %>
         <%- include('partials/ld-json', {ldJson}) %>
@@ -42,6 +41,7 @@
             <% } else { %>
                 <p><%= t('drinks.empty') %></p>
             <% } %>
+            <%- include('partials/scroll-top') %>
         </main>
     </div>
     <%- include('partials/footer') %>

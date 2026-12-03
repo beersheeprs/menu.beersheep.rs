@@ -17,7 +17,6 @@
 
 <body>
     <%- iconSprite %>
-    <%- include('partials/scroll-top') %>
     <div class="overlay" aria-hidden="true"
         style="background-color:#333; position:absolute; top:0px; left:0px; width:100%; height:100%; z-index:2000;">
     </div>
@@ -44,6 +43,8 @@
                 </div>
                 <%- include('partials/section-nav') %>
                 <p class="store-no-results" hidden><%= t('store.noResults') %></p>
+                <%# Always in the page: a live region that appears with its text is often not read out %>
+                <p class="visually-hidden store-status" role="status"></p>
                 <% sections.forEach((section, s) => { %>
                     <% var slug = section.name.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').toLowerCase(); %>
                     <section class="beer-section" id="<%= slug %>">
@@ -58,6 +59,7 @@
             <% } else { %>
                 <p><%= t('store.empty') %></p>
             <% } %>
+            <%- include('partials/scroll-top') %>
         </main>
     </div>
     <%- include('partials/footer') %>
@@ -77,6 +79,7 @@
             var cards = [].slice.call(document.querySelectorAll('.snippet[data-search]'));
             var sections = [].slice.call(document.querySelectorAll('.beer-section'));
             var noResults = document.querySelector('.store-no-results');
+            var status = document.querySelector('.store-status');
             var texts = cards.map(function (card) { return norm(card.getAttribute('data-search')); });
             var group = '';
 
@@ -93,6 +96,7 @@
                     if (visible) anyVisible = true;
                 });
                 noResults.hidden = anyVisible;
+                status.textContent = anyVisible ? '' : noResults.textContent;
             }
 
             input.addEventListener('input', apply);

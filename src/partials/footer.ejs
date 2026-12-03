@@ -14,7 +14,7 @@
     </div>
 </section>
 <% } %>
-<div class="footer">
+<footer class="footer">
         <p><%= venue.name %></p>
         <p><%= t(venue.addressKey) %></p>
         <%# Cross-link to the other venue: store → garden, garden → store (when the store page was built) %>
@@ -28,4 +28,4 @@
             <a href="<%= venue.instagram %>" target="_blank" rel="noopener noreferrer" aria-label="Instagram (<%= t('footer.opensNewTab') %>)"><%- icon('instagram') %> Instagram</a>
             <a href="https://www.facebook.com/BeerSheep1/" target="_blank" rel="noopener noreferrer" aria-label="Facebook (<%= t('footer.opensNewTab') %>)"><%- icon('facebook') %> Facebook</a>
         </div>
-</div>
+</footer>

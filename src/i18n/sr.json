@@ -187,6 +187,7 @@
         "nonAlcoholic": "Безалкохолно",
         "askPrice": "За цену питајте на шанку",
         "rating": "Оцена: {value} од 5",
+        "untappd": "{name} на Untappd-у",
         "currency": "дин."
     },
     "footer": {
