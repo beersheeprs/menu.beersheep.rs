@@ -115,6 +115,7 @@ Priority order in `src/partials/snippet.ejs`:
 - **Titles:** section and group titles come from i18n (`drinks.sections.<id>`, `drinks.groups.<id>`), so a new section or group needs a key in every locale. The Serbian whisky groups are copied verbatim from the printed menu (Latin script).
 - **Localized items:** `name_<code>` / `note_<code>` override the English. A present `note_<code>` wins even when empty: `note_sr: ""` hides the note on `/sr/` (the rakija notes only repeat the fruit already in the name).
 - **Structured data:** `ld-json.js` (`pageType` `'drinks'`) adds the garden `BarOrPub` with a drinks `Menu`: one `MenuSection` per section, whisky groups as nested `MenuSection`s. A price with a `volume` or a section `serving` is a `UnitPriceSpecification` for that quantity (liters); tea and coffee get a plain `price`. Item `@id`s are `#drinks-<section>-<n>` (positions, since `/sr/` names can be Cyrillic).
+- **Link preview:** `src/assets/og-drinks.png` / `og-drinks-sr.png` (the store: `og-store*.png`), from `design/og/make.py` (SVG, reusing the birthday helpers) exported to PNG in VectorCraft. No counts or prices in them, so they don't go stale.
 - **Isolated:** an unreadable/invalid `drinks.json` or a render failure logs `Drinks: …` and skips the page (and its nav tab); the other pages still build. CI fails on any `Drinks:` warning and checks `drinks/index.html` + `sr/drinks/index.html`.
 - **Public:** indexable like the other pages of its locale, listed in `src/assets/sitemap.xml`. The garden nav shows a third tab (`nav.drinks`) whenever the page is built (`hasDrinks`); store and beta pages have no drinks tab, and beta themes don't render the drinks page.
 
@@ -203,7 +204,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 
 | File | Purpose |
 |---|---|
-| `head.ejs` | `<meta>` tags, OG/Twitter cards, favicons, canonical URL |
+| `head.ejs` | `<meta>` tags, OG/Twitter cards (own `og:image` for store, drinks and birthday pages, per locale), favicons, canonical URL |
 | `header.ejs` | `<h1>` + page nav + light/dark switcher |
 | `nav.ejs` | "On Tap" / "Bottles & Cans" / "Drinks" tab links on the garden pages (Drinks when `hasDrinks`); the store page has no tabs |
 | `beer-filter.ejs` / `beer-filter-script.ejs` | Search + style chips on the store and bottles pages (cards with `style_group` carry `data-search` / `data-group`) |

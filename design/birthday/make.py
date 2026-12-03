@@ -185,7 +185,9 @@ def og(t, w=1200, h=630):
     return svg(w, h, ''.join(parts))
 
 
-for lang, t in TEXT.items():
-    for name, fn in (('og', og), ('post', post), ('story', story)):
-        (HERE / f'{name}-{lang}.svg').write_text(fn(t))
-        print(f'{name}-{lang}.svg')
+# design/og/make.py imports the helpers above without writing these
+if __name__ == '__main__':
+    for lang, t in TEXT.items():
+        for name, fn in (('og', og), ('post', post), ('story', story)):
+            (HERE / f'{name}-{lang}.svg').write_text(fn(t))
+            print(f'{name}-{lang}.svg')
