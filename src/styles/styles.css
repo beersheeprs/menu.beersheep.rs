@@ -332,6 +332,20 @@ h1 {
   margin-top: 2px;
 }
 
+/* Taps that went on in the last week (build.js NEW_ON_TAP_DAYS) */
+.new-badge {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-on-tap);
+  border: 1.5px solid currentColor;
+  border-radius: 12px;
+  padding: 1px 9px;
+  margin-top: 2px;
+}
+
 .snippet-content {
   display: flex;
   padding: 16px;

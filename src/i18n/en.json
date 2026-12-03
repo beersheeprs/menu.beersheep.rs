@@ -184,6 +184,7 @@
     "snippet": {
         "alsoOnTap": "also on tap",
         "alsoOnTapInGarden": "also on tap in Garden",
+        "newOnTap": "New on tap",
         "nonAlcoholic": "Non-alcoholic",
         "askPrice": "Please ask the bartender for price details",
         "rating": "Rating: {value} out of 5",

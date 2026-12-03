@@ -20,6 +20,8 @@ const {
     onMenuIds,
     birthdayIcs,
     birthdayGoogleUrl,
+    markNewOnTap,
+    NEW_ON_TAP_DAYS,
 } = require('../build');
 const list = require('./fixtures/list.json');
 const store = require('./fixtures/store.json');
@@ -490,4 +492,37 @@ test('sitemapLastmod: dates only the pages with a known date', () => {
     assert.match(out, /<loc>https:\/\/menu\.beersheep\.rs\/<\/loc>\n    <lastmod>2026-12-03T10:00:00\.000Z<\/lastmod>\n    <priority>/);
     assert.equal(out.match(/<lastmod>/g).length, 1);
     assert.equal(sitemapLastmod(xml, {}), xml);
+});
+
+test('markNewOnTap dates new taps and carries old dates over', () => {
+    const now = new Date('2026-12-03T12:00:00Z');
+    const taps = list['Draft Beers'].map(mapApiBeer);
+    markNewOnTap(taps, require('./fixtures/previous-taps.json'), now);
+    const [jesus, hefe, hell] = taps;
+    // Not on tap at the last deploy: new from now, for NEW_ON_TAP_DAYS
+    assert.equal(jesus.on_tap_since, now.toISOString());
+    assert.equal(jesus.new_until, new Date(now.getTime() + NEW_ON_TAP_DAYS * 86400000).toISOString());
+    // On tap from before the feature: unknown, never new
+    assert.equal(hefe.on_tap_since, null);
+    assert.equal(hefe.new_until, null);
+    // Known date, past its week
+    assert.equal(hell.on_tap_since, '2026-10-01T10:00:00.000Z');
+    assert.equal(hell.new_until, null);
+
+    // Still new a few days later, through the next build's previous list
+    const later = new Date('2026-12-06T12:00:00Z');
+    const again = markNewOnTap(list['Draft Beers'].map(mapApiBeer), JSON.parse(JSON.stringify(taps)), later);
+    assert.equal(again[0].on_tap_since, now.toISOString());
+    assert.ok(again[0].new_until);
+});
+
+test('markNewOnTap gives no badges without a usable previous list', () => {
+    for (const previous of [null, [], 'oops']) {
+        const taps = markNewOnTap(list['Draft Beers'].map(mapApiBeer), previous);
+        assert.ok(taps.every((b) => b.on_tap_since === null && b.new_until === null));
+    }
+    // Every tap different at once (more than 3 taps): a lost history, not a new menu
+    const many = Array.from({ length: 5 }, (_, i) => mapApiBeer({ beer_name: `B${i}`, untappd_url: `https://untappd.com/b/beer/${i + 1}` }));
+    markNewOnTap(many, [{ untappd_url: 'https://untappd.com/b/beer/999' }]);
+    assert.ok(many.every((b) => b.new_until === null));
 });

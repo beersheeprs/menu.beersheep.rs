@@ -1,0 +1,16 @@
+[
+    {
+        "tap_num": 2,
+        "name": "Hefe-Weißbier / Hefe-Weizen / Weissbier",
+        "brewery": "Paulaner Brauerei",
+        "untappd_url": "https://untappd.com/b/beer/15677",
+        "on_tap_since": null
+    },
+    {
+        "tap_num": 3,
+        "name": "Münchner Hell / Münchner Lager / Original Munich Lager",
+        "brewery": "Paulaner Brauerei",
+        "untappd_url": "https://untappd.com/b/beer/3235",
+        "on_tap_since": "2026-10-01T10:00:00.000Z"
+    }
+]
