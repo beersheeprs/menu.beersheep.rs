@@ -72,20 +72,13 @@ jobs:
         with:
           path: ./dist
 
-      # The artifacts API can lag a moment behind the upload, and deploy-pages looks the
-      # artifact up there only once ("No artifacts named github-pages were found"):
-      # wait until it is listed. Same job, so build and deploy share one runner.
+      # deploy-pages looks the artifact up once and fails if the artifact service doesn't list it yet
+      # (actions/deploy-pages#451, #458). Ask that same service until it lists it a few times in a row.
+      # A github-script step: only JavaScript actions get the token for that service.
       - name: Wait for the artifact to be listed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in $(seq 1 12); do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq .total_count) || n=0
-            [ "$n" -gt 0 ] && exit 0
-            echo "Artifact not listed yet ($i/12), retrying in 5s"
-            sleep 5
-          done
-          echo "::warning::github-pages artifact still not listed after 60s, deploying anyway"
+        uses: actions/github-script@v9
+        with:
+          script: return await require('./.github/scripts/wait-for-artifact.js')({ core })
 
       - name: Deploy to GitHub Pages
         id: deployment

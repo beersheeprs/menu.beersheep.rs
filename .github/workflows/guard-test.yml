@@ -1,0 +1,26 @@
+# TEMPORARY: checks .github/scripts/wait-for-artifact.js against the real artifact service. Remove before merge.
+name: Guard test
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: mkdir -p site && echo ok > site/index.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: ./site
+      - name: Guard finds the uploaded artifact
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const ok = await require('./.github/scripts/wait-for-artifact.js')({ core });
+            if (!ok) core.setFailed('guard did not see github-pages');
+      - name: Guard does not see a missing one
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const ok = await require('./.github/scripts/wait-for-artifact.js')({ core, name: 'no-such-artifact', timeout: 6000 });
+            if (ok) core.setFailed('guard saw an artifact that does not exist');
