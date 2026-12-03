@@ -483,6 +483,28 @@ test('birthday stats: optional, localized labels, incomplete entries skipped', (
         );
         await withEnv(JSON.stringify(GOOD), async () => assert.deepEqual(await fetchCheckins(undefined), GOOD));
     });
+
+    test('fetchCheckins: the store reads /store/checkins and STORE_CHECKIN_DATA', async () => {
+        let url;
+        await withEnv(JSON.stringify({ venue: { total: 1 } }), () =>
+            withFetch(
+                async (u) => {
+                    url = u;
+                    return new Response(JSON.stringify(GOOD), { status: 200 });
+                },
+                async () => assert.deepEqual(await fetchCheckins('https://api.test', 'store'), GOOD)
+            )
+        );
+        assert.equal(url, 'https://api.test/store/checkins');
+        const saved = process.env.STORE_CHECKIN_DATA;
+        process.env.STORE_CHECKIN_DATA = JSON.stringify(GOOD);
+        try {
+            assert.deepEqual(await fetchCheckins(undefined, 'store'), GOOD);
+        } finally {
+            if (saved === undefined) delete process.env.STORE_CHECKIN_DATA;
+            else process.env.STORE_CHECKIN_DATA = saved;
+        }
+    });
 }
 
 test('sitemapLastmod: dates only the pages with a known date', () => {

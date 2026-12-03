@@ -35,6 +35,7 @@ jobs:
           export BEER_DATA="$(cat test/fixtures/list.json)"
           export STORE_DATA="$(cat test/fixtures/store.json)"
           export CHECKIN_DATA="$(cat test/fixtures/checkins.json)"
+          export STORE_CHECKIN_DATA="$(cat test/fixtures/store-checkins.json)"
           # The last deploy's taps for the "new" badges, instead of the live site
           export PREVIOUS_TAPS="$(cat test/fixtures/previous-taps.json)"
           # The real birthday.json is off (date: null) most of the year: build the page from a fixture
@@ -51,7 +52,7 @@ jobs:
             echo "::error::Drinks page was skipped"
             exit 1
           fi
-          if grep -q '^Check-ins: .*building without them' build.log; then
+          if grep -Eq '^Check-ins( \(store\))?: .*building without them' build.log; then
             echo "::error::Check-in stats were skipped"
             exit 1
           fi
@@ -86,10 +87,13 @@ jobs:
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }
           done
-          # Untappd check-ins block above the garden footers (incl. 404), never on the store
-          for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html; do
+          # Untappd check-ins block above the garden and store footers (incl. 404)
+          for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html \
+                      store/index.html sr/store/index.html; do
             grep -q 'checkins-title' "dist/$page" || { echo "::error::no check-ins in dist/$page"; exit 1; }
           done
           # The fixture's first tap isn't in previous-taps.json: it gets the badge
           grep -q 'new-badge' dist/index.html || { echo "::error::no new-on-tap badge"; exit 1; }
-          ! grep -q 'checkins-title' dist/store/index.html || { echo "::error::check-ins on the store page"; exit 1; }
+          # Each venue shows its own numbers (fixtures: garden 2,558, store 33,782)
+          grep -q '33,782' dist/store/index.html || { echo "::error::store page shows no store check-ins"; exit 1; }
+          ! grep -q '33,782' dist/index.html || { echo "::error::garden page shows the store check-ins"; exit 1; }
