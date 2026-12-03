@@ -197,6 +197,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 | `head.ejs` | `<meta>` tags, OG/Twitter cards, favicons, canonical URL |
 | `header.ejs` | `<h1>` + page nav + light/dark switcher |
 | `nav.ejs` | "On Tap" / "Bottles & Cans" / "Drinks" tab links on the garden pages (Drinks when `hasDrinks`); the store page has no tabs |
+| `beer-filter.ejs` / `beer-filter-script.ejs` | Search + style chips on the store and bottles pages (cards with `style_group` carry `data-search` / `data-group`) |
 | `section-nav.ejs` | Jump-to-section links (bottles, store and drinks pages; label is `section.title` when set, else `section.name`; anchors always from `section.name`) |
 | `drinks-list.ejs` | Text-only drinks price list (name, note, prices) used by `drinks.ejs` |
 | `birthday-banner.ejs` / `birthday-script.ejs` | Garden birthday banner and its countdown/visibility script (also used by `birthday.ejs`) |
@@ -207,7 +208,6 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 | `footer.ejs` | Untappd check-ins block above the footer on garden pages (`checkinVenue`); venue name, address and Instagram from `venue` (garden: @beersheepgarden, store: @beersheep_), "Also visit" link to `otherVenue` (store → garden; garden → store whenever the store page is built), Telegram/Facebook links (rendered via `include()`, so `t()` works) |
 | `gtag.ejs` | Google Analytics snippet (injected only in production) |
 | `cftag.ejs` | Cloudflare Web Analytics beacon (injected only in production) |
-| `beer-filter.ejs` / `beer-filter-script.ejs` | Search + style chips on the store and bottles pages (cards with `style_group` carry `data-search` / `data-group`) |
 
 ## Conventions
 
