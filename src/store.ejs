@@ -25,26 +25,8 @@
         <%- include('partials/ld-json', {ldJson}) %>
         <main>
             <% if (sections && sections.length > 0) { %>
-                <%
-                   // Filter chips: only style groups present on the menu, in a fixed order
-                   var groupOrder = ['ipa', 'paleAle', 'sour', 'stout', 'lager', 'belgian', 'cider', 'nonAlcoholic', 'other'];
-                   var groupCounts = {};
-                   sections.forEach(function(s) { s.beers.forEach(function(b) { groupCounts[b.style_group] = (groupCounts[b.style_group] || 0) + 1; }); });
-                %>
-                <%# Shown by the script below; without JS every beer is listed %>
-                <div class="store-filter" hidden>
-                    <input type="search" class="store-search" placeholder="<%= t('store.search') %>" aria-label="<%= t('store.search') %>" autocomplete="off">
-                    <div class="store-chips" role="group" aria-label="<%= t('store.filterLabel') %>">
-                        <button type="button" class="store-chip active" data-group="" aria-pressed="true"><%= t('store.groups.all') %></button>
-                        <% groupOrder.filter(function(g) { return groupCounts[g]; }).forEach(function(g) { %>
-                            <button type="button" class="store-chip" data-group="<%= g %>" aria-pressed="false"><%= t('store.groups.' + g) %> <span class="store-chip-count"><%= groupCounts[g] %></span></button>
-                        <% }) %>
-                    </div>
-                </div>
+                <%- include('partials/beer-filter') %>
                 <%- include('partials/section-nav') %>
-                <p class="store-no-results" hidden><%= t('store.noResults') %></p>
-                <%# Always in the page: a live region that appears with its text is often not read out %>
-                <p class="visually-hidden store-status" role="status"></p>
                 <% sections.forEach((section, s) => { %>
                     <% var slug = section.name.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').toLowerCase(); %>
                     <section class="beer-section" id="<%= slug %>">
@@ -63,55 +45,7 @@
         </main>
     </div>
     <%- include('partials/footer') %>
-    <script>
-        (function () {
-            var filter = document.querySelector('.store-filter');
-            if (!filter) return;
-            filter.hidden = false;
-
-            // Accent-insensitive: "culo" finds "ČULO"
-            function norm(text) {
-                return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-            }
-
-            var input = filter.querySelector('.store-search');
-            var chips = [].slice.call(filter.querySelectorAll('.store-chip'));
-            var cards = [].slice.call(document.querySelectorAll('.snippet[data-search]'));
-            var sections = [].slice.call(document.querySelectorAll('.beer-section'));
-            var noResults = document.querySelector('.store-no-results');
-            var status = document.querySelector('.store-status');
-            var texts = cards.map(function (card) { return norm(card.getAttribute('data-search')); });
-            var group = '';
-
-            function apply() {
-                var query = norm(input.value.trim());
-                cards.forEach(function (card, i) {
-                    var groupOk = !group || card.getAttribute('data-group') === group;
-                    card.hidden = !(groupOk && (!query || texts[i].indexOf(query) !== -1));
-                });
-                var anyVisible = false;
-                sections.forEach(function (section) {
-                    var visible = !!section.querySelector('.snippet[data-search]:not([hidden])');
-                    section.hidden = !visible;
-                    if (visible) anyVisible = true;
-                });
-                noResults.hidden = anyVisible;
-                status.textContent = anyVisible ? '' : noResults.textContent;
-            }
-
-            input.addEventListener('input', apply);
-            chips.forEach(function (chip) {
-                chip.addEventListener('click', function () {
-                    group = chip.getAttribute('data-group');
-                    chips.forEach(function (other) {
-                        other.classList.toggle('active', other === chip);
-                        other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
-                    });
-                    apply();
-                });
-            });
-        })();
-    </script>
+    <%- include('partials/beer-filter-script') %>
     <div style="display: none;"><%= buildDate.toUTCString() %></div>
 </body>
 

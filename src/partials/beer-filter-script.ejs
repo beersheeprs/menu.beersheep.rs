@@ -1,0 +1,49 @@
+<script>
+    (function () {
+        var filter = document.querySelector('.beer-filter');
+        if (!filter) return;
+        filter.hidden = false;
+
+        // Accent-insensitive: "culo" finds "ČULO"
+        function norm(text) {
+            return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+        }
+
+        var input = filter.querySelector('.beer-search');
+        var chips = [].slice.call(filter.querySelectorAll('.beer-chip'));
+        var cards = [].slice.call(document.querySelectorAll('.snippet[data-search]'));
+        var sections = [].slice.call(document.querySelectorAll('.beer-section'));
+        var noResults = document.querySelector('.beer-no-results');
+        var status = document.querySelector('.beer-filter-status');
+        var texts = cards.map(function (card) { return norm(card.getAttribute('data-search')); });
+        var group = '';
+
+        function apply() {
+            var query = norm(input.value.trim());
+            cards.forEach(function (card, i) {
+                var groupOk = !group || card.getAttribute('data-group') === group;
+                card.hidden = !(groupOk && (!query || texts[i].indexOf(query) !== -1));
+            });
+            var anyVisible = false;
+            sections.forEach(function (section) {
+                var visible = !!section.querySelector('.snippet[data-search]:not([hidden])');
+                section.hidden = !visible;
+                if (visible) anyVisible = true;
+            });
+            noResults.hidden = anyVisible;
+            status.textContent = anyVisible ? '' : noResults.textContent;
+        }
+
+        input.addEventListener('input', apply);
+        chips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                group = chip.getAttribute('data-group');
+                chips.forEach(function (other) {
+                    other.classList.toggle('active', other === chip);
+                    other.setAttribute('aria-pressed', other === chip ? 'true' : 'false');
+                });
+                apply();
+            });
+        });
+    })();
+</script>

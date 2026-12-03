@@ -71,6 +71,8 @@ test('styleGroup groups styles by prefix', () => {
 
 test('extractSections skips draft beers and empty sections', () => {
     const sections = extractSections(list);
+    // Style chips on the bottles page, like the store's
+    assert.ok(sections.every((s) => s.beers.every((b) => b.style_group)));
     const names = sections.map((s) => s.name);
     assert.ok(!names.includes('Draft Beers'));
     assert.ok(!names.includes('Empty Section'));
