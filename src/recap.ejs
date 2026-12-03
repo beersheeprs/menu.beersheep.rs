@@ -16,6 +16,11 @@ var rank = function(list, name) {
     var max = Math.max.apply(null, list.map(function(x) { return x.value; }));
     return list.map(function(x) { return { name: name ? name(x.name) : x.name, value: x.value, width: Math.round(x.value / max * 100) }; });
 };
+// "36 different beers": the noun's plural form follows the number (sr: 21 пиво, 22 пива, 25 пива)
+var beersFor = function(n) {
+    var form = t('recap.beers.' + new Intl.PluralRules(lang).select(n));
+    return form.indexOf('recap.beers.') === 0 ? t('recap.beers.other') : form;
+};
 var cards = [
     { key: 'countries', color: 'green', items: rank(recap.countries, localize.country) },
     { key: 'breweries', color: 'amber', items: rank(recap.breweries) },
@@ -55,7 +60,7 @@ var cards = [
         <% cards.forEach(function(card) { %>
         <section class="recap-card recap-<%= card.color %>">
             <h2 class="recap-title"><%= t('recap.' + card.key + '.title') %></h2>
-            <p class="recap-text"><%= t('recap.' + card.key + '.text', card.items[0]) %></p>
+            <p class="recap-text"><%= t('recap.' + card.key + '.text', { name: card.items[0].name, value: card.items[0].value, beers: beersFor(card.items[0].value) }) %></p>
             <ol class="recap-rank">
                 <% card.items.forEach(function(item) { %><li><span class="recap-rank-row"><span><%= item.name %></span><span><%= item.value %></span></span><span class="recap-rank-bar" style="width:<%= item.width %>%"></span></li><% }) %>
             </ol>
