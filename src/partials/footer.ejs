@@ -1,4 +1,4 @@
-<%# Untappd check-ins at the garden (build.js: fetchCheckins), above the footer on garden pages only (not /birthday/, which has its own numbers) %>
+<%# Untappd check-ins at the garden (build.js: fetchCheckins), above the footer on garden pages only (not /bday/, which has its own numbers) %>
 <% if (venue.path === '/' && pageType !== 'birthday' && typeof checkinVenue !== 'undefined' && checkinVenue && checkinVenue.total > 0) { %>
 <% var fmt = function (n) { return Number(n).toLocaleString(lang === 'sr' ? 'sr-RS' : 'en-GB'); }; %>
 <section class="checkins" aria-labelledby="checkins-title">

@@ -87,7 +87,7 @@ var cards = [
             </ul>
             <% } %>
             <% if (!birthday.past) { %><p class="recap-text"><%= t('recap.thanks.party', birthday.vars) %></p><% } %>
-            <a class="recap-cta" href="<%= base %>/birthday/"><%= t('recap.thanks.link') %></a>
+            <a class="recap-cta" href="<%= base %>/bday/"><%= t('recap.thanks.link') %></a>
             <p class="recap-note"><%= t('recap.thanks.counted', { counted: counted }) %></p>
         </section>
 
@@ -96,7 +96,7 @@ var cards = [
             <div class="recap-head"><img src="/birthday-avatar.png" alt="" width="30" height="30"><span>BeerSheep Garden</span></div>
             <div class="recap-top">
                 <button class="recap-btn recap-pause" type="button" aria-label="<%= t('recap.pause') %>">❚❚</button>
-                <a class="recap-btn" href="<%= base %>/birthday/" aria-label="<%= t('recap.close') %>">✕</a>
+                <a class="recap-btn" href="<%= base %>/bday/" aria-label="<%= t('recap.close') %>">✕</a>
             </div>
             <div class="recap-nav">
                 <button class="recap-btn recap-prev" type="button" aria-label="<%= t('recap.prev') %>">‹</button>

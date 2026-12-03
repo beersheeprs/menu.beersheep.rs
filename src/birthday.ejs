@@ -4,6 +4,18 @@
 <head>
     <%# Must come first: browsers only look for the charset in the first 1024 bytes %>
     <meta charset="utf-8">
+    <% if (hasRecap) { %>
+    <%# First visit this birthday: the recap first (it marks itself seen, so closing it lands here).
+        Not for crawlers (the page must stay indexable), nor without storage (it would loop). %>
+    <script>
+    (function(){
+      var key = 'bday-recap', date = <%- JSON.stringify(birthday.date) %>;
+      if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
+      try { if (localStorage.getItem(key) === date) return; localStorage.setItem(key, date); } catch (e) { return; }
+      location.replace(<%- JSON.stringify(base + '/bday/recap/') %> + location.search);
+    })();
+    </script>
+    <% } %>
     <% if (process.env.NODE_ENV === 'production' && !theme) { %>
         <%- partials.gtag %>
         <%- partials.cftag %>
@@ -43,7 +55,7 @@
             </section>
             <% } %>
             <% if (hasRecap) { %>
-            <p class="bday-recap-link"><a class="bday-button" href="<%= base %>/birthday/recap/"><%- icon('beer') %> <%= t('recap.open') %></a></p>
+            <p class="bday-recap-link"><a class="bday-button" href="<%= base %>/bday/recap/"><%- icon('beer') %> <%= t('recap.open') %></a></p>
             <% } %>
 
             <dl class="bday-facts<%= birthday.music ? ' bday-facts-3' : '' %>">
@@ -87,7 +99,7 @@
                 <%# Google link for Android and in-app browsers; the .ics for Apple/Outlook. No `download`
                     attribute: iOS Safari would save the file to Files instead of offering "Add to Calendar". %>
                 <a class="bday-button" href="<%= birthday.googleCalendarUrl %>" target="_blank" rel="noopener noreferrer"><%- icon('calendar-plus') %> <%= t('birthday.addToGoogle') %></a>
-                <a class="bday-button" href="<%= base %>/birthday/beersheep-garden-birthday.ics"><%- icon('calendar-plus') %> <%= t('birthday.addToIcs') %></a>
+                <a class="bday-button" href="<%= base %>/bday/beersheep-garden-birthday.ics"><%- icon('calendar-plus') %> <%= t('birthday.addToIcs') %></a>
                 <a class="bday-button bday-button-ghost" href="<%= base %>/"><%- icon('beer') %> <%= t('birthday.seeTaps') %></a>
             </div>
         </main>

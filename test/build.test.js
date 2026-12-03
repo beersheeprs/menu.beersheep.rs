@@ -363,7 +363,7 @@ test('onMenuIds reads Untappd IDs off the beer links', () => {
 
 test('birthdayIcs: UTC times, escaped and folded lines', () => {
     const plan = birthdayPlan(party, new Date('2026-12-01'));
-    const ics = birthdayIcs(localizeBirthday(plan, 'sr', makeT('sr')), makeT('sr'), 'https://menu.beersheep.rs/sr/birthday/');
+    const ics = birthdayIcs(localizeBirthday(plan, 'sr', makeT('sr')), makeT('sr'), 'https://menu.beersheep.rs/sr/bday/');
     assert.match(ics, /\r\nDTSTART:20261219T170000Z\r\n/);
     assert.match(ics, /\r\nDTEND:20261220T000000Z\r\n/);
     for (const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75, line);
@@ -380,7 +380,7 @@ test('birthday ld-json is an Event at the garden', () => {
 
 test('birthdayGoogleUrl: UTC dates, a 4-hour default end', () => {
     const t = makeT('en');
-    const url = new URL(birthdayGoogleUrl(localizeBirthday(birthdayPlan(party, new Date('2026-12-01')), 'en', t), t, 'https://menu.beersheep.rs/birthday/'));
+    const url = new URL(birthdayGoogleUrl(localizeBirthday(birthdayPlan(party, new Date('2026-12-01')), 'en', t), t, 'https://menu.beersheep.rs/bday/'));
     assert.equal(url.searchParams.get('dates'), '20261219T170000Z/20261220T000000Z');
     const noEnd = localizeBirthday(birthdayPlan({ ...party, end: null }, new Date('2026-12-01')), 'en', t);
     assert.equal(new URL(birthdayGoogleUrl(noEnd, t, '')).searchParams.get('dates'), '20261219T170000Z/20261219T210000Z');

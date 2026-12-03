@@ -9,7 +9,7 @@
             <span><span class="bday-countdown"></span><%= t('birthday.bannerWhen', birthday.vars) %></span>
             <% if (birthday.music) { %><span class="bday-banner-music"><%- icon('music') %> <%= t('birthday.musicBy', birthday.vars) %></span><% } %>
         </p>
-        <a class="bday-button" href="<%= base %>/birthday/"><%= t('birthday.bannerLink') %> <span aria-hidden="true">→</span></a>
+        <a class="bday-button" href="<%= base %>/bday/"><%= t('birthday.bannerLink') %> <span aria-hidden="true">→</span></a>
     </div>
 </aside>
 <%- include('birthday-script') %>

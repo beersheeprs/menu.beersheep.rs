@@ -74,8 +74,8 @@ jobs:
           beta=$(node -p "require('./build.js').BETA_THEMES.map(t => ['index.html', 'bottles/index.html', 'store/index.html'].map(p => 'beta/' + t.slug + '/' + p).concat('beta/' + t.slug + '.css')).flat().join(' ')")
           for page in index.html bottles/index.html store/index.html drinks/index.html 404.html \
                       sr/index.html sr/bottles/index.html sr/store/index.html sr/drinks/index.html \
-                      birthday/index.html birthday/beersheep-garden-birthday.ics sr/birthday/index.html \
-                      birthday/recap/index.html sr/birthday/recap/index.html \
+                      bday/index.html bday/beersheep-garden-birthday.ics sr/bday/index.html \
+                      bday/recap/index.html sr/bday/recap/index.html \
                       api/v1/taps.json api/v1/fridge.json api/v1/store.json api/v1/meta.json \
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }

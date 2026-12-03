@@ -1351,7 +1351,7 @@ header {
   }
 }
 
-/* Garden birthday (src/data/birthday.json): banner on the garden menus + /birthday/ page.
+/* Garden birthday (src/data/birthday.json): banner on the garden menus + /bday/ page.
    Flag colours are fixed (they read on both palettes); everything else uses the --c-* variables. */
 :root {
   --c-party: #e8a838;           /* amber: badge, countdown */
@@ -1481,7 +1481,7 @@ header {
   }
 }
 
-/* /birthday/ */
+/* /bday/ */
 .bday-page {
   max-width: 820px;
   margin: 0 auto;
@@ -1504,8 +1504,8 @@ header {
   overflow: hidden;
 }
 
-/* /birthday/ background: small BeerSheep sheep at random sizes and angles
-   (src/assets/birthday-pattern.svg, from design/birthday/make_pattern.py), a mask in the text
+/* /bday/ background: small BeerSheep sheep at random sizes and angles
+   (src/assets/birthday-pattern.svg, from design/bday/make_pattern.py), a mask in the text
    colour, so it follows light/dark; fixed behind everything, the cards stay solid on top */
 .bday-body::before {
   content: "";
@@ -1690,7 +1690,7 @@ header {
   margin-top: 20px;
 }
 
-/* /birthday/recap/: tap-through stories. Fixed colours in both schemes, like a poster.
+/* /bday/recap/: tap-through stories. Fixed colours in both schemes, like a poster.
    Without JS the cards are simply stacked; the script adds .is-story to <html>. */
 .recap-body {
   max-width: none;
