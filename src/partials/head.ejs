@@ -7,9 +7,13 @@ var pageTitle = t(pageKey + '.title', tVars);
 var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars);
 var pageUrl = origin + base + pagePath;
 var metaKey = pageType === 'store' ? 'store' : 'meta';
-// The birthday page has its own link preview (design/birthday/og-<lang>.png, exported from VectorCraft)
-var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + '/birthday-og' + (lang === 'sr' ? '-sr' : '') + '.png' : origin + '/og-image.png';
-var ogImageAlt = pageType === 'birthday' || pageType === 'recap' ? pageTitle : 'Beersheep Garden logo';
+// Own link previews, per locale (exported from VectorCraft): the birthday pages (design/birthday/og-<lang>.png)
+// and the store and drinks pages (design/og/og-<page>-<lang>.png); the rest share the logo picture
+var sr = lang === 'sr' ? '-sr' : '';
+var ownOg = pageType === 'store' || pageType === 'drinks';
+var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + '/birthday-og' + sr + '.png'
+    : ownOg ? origin + '/og-' + pageType + sr + '.png' : origin + '/og-image.png';
+var ogImageAlt = pageType === 'birthday' || pageType === 'recap' || ownOg ? pageTitle : 'Beersheep Garden logo';
 %>
 <meta name="keywords" content="<%= t(metaKey + '.keywords') %>" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
