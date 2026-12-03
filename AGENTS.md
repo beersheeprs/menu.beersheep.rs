@@ -145,7 +145,7 @@ Triggered by `workflow_dispatch` (usually from the scraper after `/feed`).
 The deploy workflow (`deploy.yml`):
 1. Accepts optional `BEER_DATA` JSON input; falls back to fetching `API_ORIGIN/list` (repository variable) when not provided
 2. Builds with `NODE_ENV=production`
-3. Deploys to GitHub Pages
+3. Deploys to GitHub Pages, after waiting until the artifact service `deploy-pages` reads lists the upload 3 times in a row (`.github/scripts/wait-for-artifact.js` in `actions/github-script`; the REST API isn't enough: actions/deploy-pages#451)
 4. Sends Telegram notification (suppressed when `inputs.notify: false` — silent deploys from silent scrapes)
 
 ## CI
