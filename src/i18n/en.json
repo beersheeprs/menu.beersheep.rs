@@ -7,22 +7,22 @@
         "keywords": "beersheep, beer garden, craft beer, Belgrade"
     },
     "taps": {
-        "title": "Beersheep Garden - Tap Beer Menu",
-        "desc": "Tap menu for Beersheep Garden, featuring a curated selection of craft beers.",
+        "title": "Beersheep Garden - Craft Beer on Tap in Vračar, Belgrade",
+        "desc": "What's on tap now at Beersheep Garden, a craft beer garden at Kneginje Zorke 3 in Vračar, Belgrade: styles, ABV, prices and Untappd ratings.",
         "h1": "Beersheep Garden Taplist",
         "empty": "No beers available at the moment. Please check back later!"
     },
     "bottles": {
-        "title": "Beersheep Garden - Bottles & Cans Menu",
-        "desc": "Bottled and canned beer menu for Beersheep Garden, featuring a curated selection of craft beers from around the world.",
+        "title": "Beersheep Garden - Bottled & Canned Craft Beer, Belgrade",
+        "desc": "Bottled and canned craft beer from around the world at Beersheep Garden in Vračar, Belgrade, with prices and Untappd ratings.",
         "h1": "Beersheep Garden Bottles & Cans",
         "empty": "No bottled beers available at the moment. Please check back later!",
         "jumpTo": "Jump to section",
         "jumpToPlaceholder": "Jump to section..."
     },
     "store": {
-        "title": "Beersheep Beer Store - Bottles & Cans",
-        "desc": "Bottled and canned craft beer at Beersheep Beer Store, Belgrade — local and imported, grouped by country.",
+        "title": "Beersheep Beer Store - Craft Beer Shop in Belgrade",
+        "desc": "Bottled and canned craft beer to take away at Beersheep Beer Store, Balkanska 21, Belgrade — local and imported, grouped by country.",
         "h1": "Beersheep Beer Store",
         "siteName": "Beersheep Beer Store",
         "keywords": "beersheep, beer store, craft beer, bottles, cans, Belgrade",
@@ -44,8 +44,8 @@
         }
     },
     "drinks": {
-        "title": "Beersheep Garden - Coffee, Tea & Spirits",
-        "desc": "Tea, coffee, soft drinks, rakija, gin, vodka, whisky and rum at Beersheep Garden, Belgrade.",
+        "title": "Beersheep Garden - Coffee, Tea & Spirits, Belgrade",
+        "desc": "Tea, coffee, soft drinks, rakija, gin, vodka, whisky and rum at Beersheep Garden in Vračar, Belgrade.",
         "h1": "Beersheep Garden Drinks",
         "empty": "The drinks menu is not available at the moment.",
         "sections": {
@@ -123,7 +123,7 @@
     },
     "birthday": {
         "title": "Beersheep Garden's {ordinal} Birthday Party",
-        "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden. You're invited!",
+        "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden in Vračar, Belgrade. You're invited!",
         "h1": "Beersheep Garden turns {age}!",
         "eyebrow": "Birthday party · You're invited",
         "lead": "It's our {ordinal} birthday, and we'd love to celebrate it with you: great beer, good company and music all night.",

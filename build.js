@@ -182,6 +182,16 @@ function mapStoreSections(apiData) {
         .filter((section) => section.name && section.beers.length > 0);
 }
 
+/**
+ * Adds <lastmod> to the sitemap entries whose page changed at a known time (url → ISO 8601);
+ * the others get none, since a made-up date is worse than none.
+ */
+function sitemapLastmod(xml, dates) {
+    return xml.replace(/(<loc>([^<]+)<\/loc>\n)(\s*)/g, (match, loc, url, indent) =>
+        dates[url] ? `${loc}${indent}<lastmod>${dates[url]}</lastmod>\n${indent}` : match
+    );
+}
+
 /** A response's Last-Modified header as ISO 8601, or null (missing or unreadable). */
 function lastModifiedIso(res) {
     const header = res.headers.get('last-modified');
@@ -974,6 +984,21 @@ async function build() {
                 fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', entry + '</urlset>')
             );
         }
+        // When each page's menu last changed: the Worker's Last-Modified for the feeds. Data handed to
+        // the deploy (BEER_DATA, from the scraper right after a feed) is as new as this build.
+        // The drinks and birthday pages are edited by hand: no date.
+        {
+            const gardenDate = gardenUpdatedAt || (process.env.BEER_DATA ? buildDate.toISOString() : null);
+            const sitemapPath = path.join(distDir, 'sitemap.xml');
+            fs.writeFileSync(
+                sitemapPath,
+                sitemapLastmod(fs.readFileSync(sitemapPath, 'utf8'), {
+                    'https://menu.beersheep.rs/': gardenDate,
+                    'https://menu.beersheep.rs/bottles/': gardenDate,
+                    'https://menu.beersheep.rs/store/': storeUpdatedAt,
+                })
+            );
+        }
         console.log('Successfully built');
     } catch (error) {
         console.error('Build failed:', error.message);
@@ -999,6 +1024,7 @@ module.exports = {
     validateBeers,
     extractSections,
     lastModifiedIso,
+    sitemapLastmod,
     buildMeta,
     mapDrinkSections,
     birthdayPlan,
