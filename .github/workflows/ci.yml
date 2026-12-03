@@ -63,7 +63,7 @@ jobs:
             echo "::error::Recap page was skipped"
             exit 1
           fi
-          if grep -q '^New on tap: ' build.log; then
+          if grep -q '^New on tap: .*no "new" badges this build' build.log; then
             echo "::error::New-on-tap badges were skipped"
             exit 1
           fi
