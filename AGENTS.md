@@ -39,7 +39,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
 - **EJS** templating
 - **html-minifier-terser** for production HTML minification
 - **GitHub Actions** deploys to GitHub Pages on `workflow_dispatch`
-- **Google Analytics + Cloudflare Web Analytics** (production only, `src/partials/gtag.ejs` and `cftag.ejs`)
+- **Google Analytics + Cloudflare Web Analytics** (production only, `src/partials/gtag.ejs` and `cftag.ejs`; every page but `/beta/` and the redirect pages). Redirects (`writeRedirect()`, the first-visit `/bday/` → recap) run `keepReferrerJs(to)` first: the visitor's outside referrer goes to `sessionStorage` `ga-ref` and the Google tag on `to` sends it as `page_referrer` (`ignore_referrer` for a direct visit), and the redirecting page sends no page view. Cloudflare's beacon can't be given a referrer, so it still sees ours after a redirect
 - **Font Awesome 7** icons, inlined at build time as an SVG sprite (`src/icons.js`, from the `@fortawesome/*-svg-icons` packages; templates call `icon(name)`)
 - **`src/ld-json.js`** generates Schema.org `BarOrPub` + `Menu` structured data for the garden pages, and `LiquorStore` + `OfferCatalog` (no opening hours) for the store page (the drinks page: `BarOrPub` + a drinks `Menu`)
 

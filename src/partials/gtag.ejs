@@ -4,5 +4,15 @@
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
-    gtag('config', 'G-2FQE31DN42');
+    // After a redirect (keepReferrerJs in build.js): the referrer from before it, or none for a direct visit
+    var gaConfig = {};
+    try {
+        var gaRef = JSON.parse(sessionStorage.getItem('ga-ref'));
+        if (gaRef && gaRef.to === location.pathname) {
+            sessionStorage.removeItem('ga-ref');
+            gaConfig = gaRef.ref ? { page_referrer: gaRef.ref } : { ignore_referrer: true };
+        }
+    } catch (e) {}
+    // A page that is redirecting away is counted where it lands
+    if (!window.gaLeaving) gtag('config', 'G-2FQE31DN42', gaConfig);
 </script>
