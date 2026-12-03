@@ -579,13 +579,27 @@ const minifyOptions = {
  * forwards to the new one (meta refresh + canonical for crawlers, JS to keep
  * the #section anchor).
  */
+/**
+ * Inline JS run just before a redirect to the path `to`: keeps where the visitor came from, which the
+ * redirect would otherwise replace with our own page, for the Google tag on `to` (src/partials/gtag.ejs,
+ * as page_referrer). Through a chain of redirects the first referrer is passed on; a referrer from
+ * this site needs nothing kept. Also tells the Google tag on this page not to count it.
+ */
+function keepReferrerJs(to) {
+    return (
+        `window.gaLeaving=true;try{var s=JSON.parse(sessionStorage.getItem('ga-ref')),r=document.referrer;` +
+        `if(s&&s.to===location.pathname)r=s.ref;else if(r&&new URL(r).origin===location.origin)r=null;` +
+        `if(r!==null)sessionStorage.setItem('ga-ref',JSON.stringify({to:${JSON.stringify(to)},ref:r}))}catch(e){}`
+    );
+}
+
 function writeRedirect(file, target) {
     const url = `https://menu.beersheep.rs${target}`;
     fs.writeFileSync(
         file,
         `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Redirecting…</title>` +
             `<link rel="canonical" href="${url}"><meta http-equiv="refresh" content="0; url=${target}">` +
-            `<script>location.replace(${JSON.stringify(target)} + location.hash)</script></head>` +
+            `<script>${keepReferrerJs(target)}location.replace(${JSON.stringify(target)} + location.search + location.hash)</script></head>` +
             `<body><a href="${target}">${url}</a></body></html>`
     );
 }
@@ -813,7 +827,7 @@ async function build() {
 
             // Cards at the top of each page whose labels load eagerly with fetchpriority="high"
             const eagerImages = 3;
-            const common = { eagerImages, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, checkinVenue: checkins?.venue || null,
+            const common = { eagerImages, partials, keepReferrerJs, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, checkinVenue: checkins?.venue || null,
                 // Garden pages show the banner while it is not over (the page's script handles the window)
                 birthday: birthday && !birthday.past ? localizeBirthday(birthday, code, t) : null };
 
@@ -1025,6 +1039,7 @@ module.exports = {
     extractSections,
     lastModifiedIso,
     sitemapLastmod,
+    keepReferrerJs,
     buildMeta,
     mapDrinkSections,
     birthdayPlan,

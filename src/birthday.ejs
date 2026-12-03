@@ -12,6 +12,7 @@
       var key = 'bday-recap', date = <%- JSON.stringify(birthday.date) %>;
       if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(navigator.userAgent)) return;
       try { if (localStorage.getItem(key) === date) return; localStorage.setItem(key, date); } catch (e) { return; }
+      <%- keepReferrerJs(base + '/bday/recap/') %>
       location.replace(<%- JSON.stringify(base + '/bday/recap/') %> + location.search);
     })();
     </script>
