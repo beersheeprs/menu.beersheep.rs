@@ -187,6 +187,7 @@
         "nonAlcoholic": "Non-alcoholic",
         "askPrice": "Please ask the bartender for price details",
         "rating": "Rating: {value} out of 5",
+        "untappd": "{name} on Untappd",
         "currency": "RSD"
     },
     "footer": {

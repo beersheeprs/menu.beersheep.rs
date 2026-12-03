@@ -18,7 +18,6 @@
 
 <body>
     <%- iconSprite %>
-    <%- include('partials/scroll-top') %>
     <div class="overlay" aria-hidden="true"
         style="background-color:#333; position:absolute; top:0px; left:0px; width:100%; height:100%; z-index:2000;">
     </div>
@@ -35,6 +34,7 @@
                     <p><%= t('taps.empty') %></p>
                 <% } %>
             </div>
+            <%- include('partials/scroll-top') %>
         </main>
     </div>
     <%- include('partials/footer') %>
