@@ -1,4 +1,4 @@
-<%# Stories behaviour of /birthday/recap/: the progress bar's CSS animation is the timer (no animation
+<%# Stories behaviour of /bday/recap/: the progress bar's CSS animation is the timer (no animation
     with prefers-reduced-motion, so no auto-advance). Tap or swipe = next/previous, hold = pause, swipe down = close. %>
 <script>
 (function(){
@@ -6,8 +6,10 @@
   var cards = [].slice.call(main.querySelectorAll('.recap-card')), bars = main.querySelector('.recap-bars');
   var prev = main.querySelector('.recap-prev'), next = main.querySelector('.recap-next'), pause = main.querySelector('.recap-pause');
   var text = <%- JSON.stringify({ pause: t('recap.pause'), play: t('recap.play'), progress: t('recap.progress') }) %>;
-  var closeUrl = <%- JSON.stringify(base + '/birthday/') %>;
+  var closeUrl = <%- JSON.stringify(base + '/bday/') %>;
   var now = 0, paused = false, down = null;
+  // Seen: /bday/ stops sending this visitor here first (until next year's birthday)
+  try { localStorage.setItem('bday-recap', <%- JSON.stringify(birthday.date) %>); } catch (e) {}
   root.classList.add('is-story');
   cards.forEach(function(c, i){
     bars.appendChild(document.createElement('i'));

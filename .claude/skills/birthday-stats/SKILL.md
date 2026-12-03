@@ -5,8 +5,8 @@ description: Recount the Beersheep Garden "year in numbers" (different beers, br
 
 # Birthday stats
 
-The `/birthday/` page shows "The year in numbers" from `stats` in `src/data/birthday.json`.
-The `/birthday/recap/` cards come from `src/data/recap.json`, recounted by the same script.
+The `/bday/` page shows "The year in numbers" from `stats` in `src/data/birthday.json`.
+The `/bday/recap/` cards come from `src/data/recap.json`, recounted by the same script.
 Entries with a `key` (`beers`, `breweries`, `countries`, `styles`) are counted by
 `count.mjs`; any other entry (e.g. kegs, from the user's own records) is left alone.
 

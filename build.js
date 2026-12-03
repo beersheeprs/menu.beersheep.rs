@@ -276,7 +276,7 @@ function mapDrinkSections(data, code, t) {
         .filter((section) => section.items.length > 0 || section.groups.length > 0);
 }
 
-// Garden birthday (/birthday/ + a banner on the garden pages), from a hand-kept file.
+// Garden birthday (/bday/ + a banner on the garden pages), from a hand-kept file.
 // Off while `date` is null. See birthdayPlan() for the timeline.
 const BIRTHDAY_FILE = path.join(__dirname, 'src/data/birthday.json');
 const BIRTHDAY_TZ = 'Europe/Belgrade';
@@ -354,7 +354,7 @@ function birthdayPlan(config, now = new Date()) {
     };
 }
 
-// "Our year in beer" (/birthday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
+// "Our year in beer" (/bday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
 // party it was counted for (same `date` as the birthday).
 const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
 const RECAP_LISTS = ['oldFriends', 'countries', 'breweries', 'styles', 'topRated', 'strongest'];
@@ -826,32 +826,8 @@ async function build() {
                     console.warn(`Drinks: rendering failed for "${code}" (${error.message}) — skipping`);
                 }
             }
-            if (birthday) {
-                try {
-                    const pageUrl = `https://menu.beersheep.rs${base}/birthday/`;
-                    const bday = localizeBirthday(birthday, code, t);
-                    bday.googleCalendarUrl = birthdayGoogleUrl(bday, t, pageUrl);
-                    const birthdayHtml = await render(birthdayTemplate, {
-                        ...common,
-                        birthday: bday,
-                        hasRecap: !!recap,
-                        // Not indexed before the campaign starts
-                        isPublic: locale.public && birthday.announced,
-                        ldJson: ldJson(bday, 'birthday', t, base, localize),
-                        pageType: 'birthday',
-                        pagePath: '/birthday/',
-                        filename: 'src/birthday.ejs',
-                    });
-                    fs.mkdirSync(path.join(outDir, 'birthday'), { recursive: true });
-                    fs.writeFileSync(path.join(outDir, 'birthday', 'index.html'), birthdayHtml);
-                    fs.writeFileSync(
-                        path.join(outDir, 'birthday', 'beersheep-garden-birthday.ics'),
-                        birthdayIcs(bday, t, pageUrl, buildDate)
-                    );
-                } catch (error) {
-                    console.warn(`Birthday: rendering failed for "${code}" (${error.message}) — skipping`);
-                }
-            }
+            // Before the birthday page: it links to (and on a first visit redirects to) the recap only once it's written
+            let recapWritten = false;
             if (birthday && recap) {
                 try {
                     const bday = localizeBirthday(birthday, code, t);
@@ -864,13 +840,45 @@ async function build() {
                             day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
                         }).format(new Date(recap.counted)),
                         pageType: 'recap',
-                        pagePath: '/birthday/recap/',
+                        pagePath: '/bday/recap/',
                         filename: 'src/recap.ejs',
                     });
+                    fs.mkdirSync(path.join(outDir, 'bday', 'recap'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'bday', 'recap', 'index.html'), recapHtml);
                     fs.mkdirSync(path.join(outDir, 'birthday', 'recap'), { recursive: true });
-                    fs.writeFileSync(path.join(outDir, 'birthday', 'recap', 'index.html'), recapHtml);
+                    writeRedirect(path.join(outDir, 'birthday', 'recap', 'index.html'), `${base}/bday/recap/`);
+                    recapWritten = true;
                 } catch (error) {
                     console.warn(`Recap: rendering failed for "${code}" (${error.message}) — skipping`);
+                }
+            }
+            if (birthday) {
+                try {
+                    const pageUrl = `https://menu.beersheep.rs${base}/bday/`;
+                    const bday = localizeBirthday(birthday, code, t);
+                    bday.googleCalendarUrl = birthdayGoogleUrl(bday, t, pageUrl);
+                    const birthdayHtml = await render(birthdayTemplate, {
+                        ...common,
+                        birthday: bday,
+                        hasRecap: recapWritten,
+                        // Not indexed before the campaign starts
+                        isPublic: locale.public && birthday.announced,
+                        ldJson: ldJson(bday, 'birthday', t, base, localize),
+                        pageType: 'birthday',
+                        pagePath: '/bday/',
+                        filename: 'src/birthday.ejs',
+                    });
+                    fs.mkdirSync(path.join(outDir, 'bday'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'bday', 'index.html'), birthdayHtml);
+                    // The page was first built at /birthday/: keep any early link working
+                    fs.mkdirSync(path.join(outDir, 'birthday'), { recursive: true });
+                    writeRedirect(path.join(outDir, 'birthday', 'index.html'), `${base}/bday/`);
+                    fs.writeFileSync(
+                        path.join(outDir, 'bday', 'beersheep-garden-birthday.ics'),
+                        birthdayIcs(bday, t, pageUrl, buildDate)
+                    );
+                } catch (error) {
+                    console.warn(`Birthday: rendering failed for "${code}" (${error.message}) — skipping`);
                 }
             }
             // The page used to live at /bottles.html — keep old links and bookmarks working
@@ -956,10 +964,10 @@ async function build() {
             );
         }
         // The birthday page joins the sitemap once the campaign starts (default locale: the only public one)
-        if (birthday && birthday.announced && fs.existsSync(path.join(distDir, 'birthday', 'index.html'))) {
+        if (birthday && birthday.announced && fs.existsSync(path.join(distDir, 'bday', 'index.html'))) {
             const sitemapPath = path.join(distDir, 'sitemap.xml');
             const entry =
-                '  <url>\n    <loc>https://menu.beersheep.rs/birthday/</loc>\n' +
+                '  <url>\n    <loc>https://menu.beersheep.rs/bday/</loc>\n' +
                 '    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n';
             fs.writeFileSync(
                 sitemapPath,
