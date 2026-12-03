@@ -69,7 +69,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
 `on_tap`: when `true` on a bottles/cans entry, renders an "also on tap" badge ("also on tap in Garden" on the store page).  
 `prices`: the API's `{ "0.33L": 540 }` is mapped in `mapApiBeer()` to `[{ volume_ml, price }]` (milliliters via `parseVolumeMl()`; accepts `L`/`cl`/`ml`, `,` or `.`; unreadable volumes are dropped with a warning). Templates render `volume_ml / 1000` + `L`.  
 `sizes` (store only): `[{ volume_ml, style }]` (API: `[{ size: "0.5L", style }]`) — the store lists volumes, not prices; each volume keeps its own container icon.  
-`style_group` (store only): filter-chip group from the style prefix (`STYLE_GROUPS` in `build.js`).  
+`style_group` (store and bottles): filter-chip group from the style prefix (`STYLE_GROUPS` in `build.js`).  
 `abv`: may be null — Untappd menus print "N/A ABV" for both 0% and unknown ABV, so the two can't be told apart. A missing ABV on a `Non-Alcoholic` style shows a "Non-alcoholic" badge (never a made-up 0.0%); any other style shows no ABV badge.  
 `on_tap_since` / `new_until` (taps only): see "New on tap" below.  
 
@@ -97,7 +97,7 @@ Priority order in `src/partials/snippet.ejs`:
 - **Isolated:** any store fetch or render failure logs a warning and skips the store page; the garden pages still build and deploy. Store rows are validated leniently (no name → skipped; no ABV → no badge).
 - **Public:** `/store/` is always a real page, indexable like the other pages of its locale. `STORE_PUBLIC` (repo variable, passed by `deploy.yml`) only controls the sitemap: `STORE_PUBLIC=true` (set since the 2026-11-28 launch) adds the store URL to `dist/sitemap.xml` at build; unset or anything else leaves it out. It applies at build time, so a change needs a deploy. The garden footers link to the store whenever its page is built.
 - **No tabs between venues:** the store is a separate venue, so its page has no On Tap / Bottles & Cans tabs and the garden nav has no store tab. The venues link to each other in the footer only.
-- **Design:** country sections with the jump-to-section nav; search (name/brewery/style, accent-insensitive) and style-group chips, both client-side, shown by the inline script (without JS everything is listed); footer and ld-json use the store's venue (`VENUES` in `build.js`: name + address key).
+- **Design:** country sections with the jump-to-section nav; search (name/brewery/style, accent-insensitive) and style-group chips (`partials/beer-filter.ejs` + `beer-filter-script.ejs`, shared with the bottles page; strings in `filter.*`), both client-side, shown by the script (without JS everything is listed); footer and ld-json use the store's venue (`VENUES` in `build.js`: name + address key).
 - "Beer Store" is a name — never translated in any locale.
 
 ## New on tap (taps page)
@@ -206,6 +206,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 | `head.ejs` | `<meta>` tags, OG/Twitter cards, favicons, canonical URL |
 | `header.ejs` | `<h1>` + page nav + light/dark switcher |
 | `nav.ejs` | "On Tap" / "Bottles & Cans" / "Drinks" tab links on the garden pages (Drinks when `hasDrinks`); the store page has no tabs |
+| `beer-filter.ejs` / `beer-filter-script.ejs` | Search + style chips on the store and bottles pages (cards with `style_group` carry `data-search` / `data-group`) |
 | `section-nav.ejs` | Jump-to-section links (bottles, store and drinks pages; label is `section.title` when set, else `section.name`; anchors always from `section.name`) |
 | `drinks-list.ejs` | Text-only drinks price list (name, note, prices) used by `drinks.ejs` |
 | `birthday-banner.ejs` / `birthday-script.ejs` | Garden birthday banner and its countdown/visibility script (also used by `birthday.ejs`) |

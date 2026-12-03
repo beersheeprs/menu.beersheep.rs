@@ -1,6 +1,7 @@
 <% var isStore = pageType === 'store'; %>
-<%# Store items are products for sale, not menu items (matches the store's JSON-LD) %>
-<div class="snippet" itemscope itemtype="https://schema.org/<%= isStore ? 'Product' : 'MenuItem' %>"<% if (isStore) { %> data-search="<%= [item.name, item.brewery, item.style].join(' ').toLowerCase() %>" data-group="<%= item.style_group %>"<% } %>>
+<%# Store items are products for sale, not menu items (matches the store's JSON-LD).
+    style_group (store and bottles): the search text and style chip of partials/beer-filter.ejs %>
+<div class="snippet" itemscope itemtype="https://schema.org/<%= isStore ? 'Product' : 'MenuItem' %>"<% if (item.style_group) { %> data-search="<%= [item.name, item.brewery, item.style].join(' ').toLowerCase() %>" data-group="<%= item.style_group %>"<% } %>>
     <% if (item.tap_num) { %><meta itemprop="identifier" content="#tap<%= item.tap_num %>"><% } %>
     <div class="snippet-header">
         <div class="title-row">

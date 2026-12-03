@@ -26,6 +26,7 @@
         <%- include('partials/ld-json', {ldJson}) %>
         <main>
             <% if (sections && sections.length > 0) { %>
+                <%- include('partials/beer-filter') %>
                 <%- include('partials/section-nav') %>
                 <% sections.forEach((section, s) => { %>
                     <% var slug = section.name.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').toLowerCase(); %>
@@ -45,6 +46,7 @@
         </main>
     </div>
     <%- include('partials/footer') %>
+    <%- include('partials/beer-filter-script') %>
     <div style="display: none;"><%= buildDate.toUTCString() %></div>
 </body>
 

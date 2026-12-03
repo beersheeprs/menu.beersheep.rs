@@ -26,22 +26,7 @@
         "h1": "Beersheep Beer Store",
         "siteName": "Beersheep Beer Store",
         "keywords": "beersheep, beer store, craft beer, bottles, cans, Belgrade",
-        "empty": "No beers listed at the moment. Please check back later!",
-        "search": "Search beer, brewery or style",
-        "filterLabel": "Filter by style",
-        "noResults": "No beers match your search.",
-        "groups": {
-            "all": "All",
-            "ipa": "IPA",
-            "paleAle": "Pale Ale",
-            "sour": "Sour & Lambic",
-            "stout": "Stout & Porter",
-            "lager": "Lager & Pilsner",
-            "belgian": "Belgian",
-            "cider": "Cider",
-            "nonAlcoholic": "Non-alcoholic",
-            "other": "Other"
-        }
+        "empty": "No beers listed at the moment. Please check back later!"
     },
     "drinks": {
         "title": "Beersheep Garden - Coffee, Tea & Spirits, Belgrade",
@@ -219,5 +204,22 @@
         "total": "check-ins",
         "people": "people",
         "month": "in the last 4 weeks"
+    },
+    "filter": {
+        "search": "Search beer, brewery or style",
+        "filterLabel": "Filter by style",
+        "noResults": "No beers match your search.",
+        "groups": {
+            "all": "All",
+            "ipa": "IPA",
+            "paleAle": "Pale Ale",
+            "sour": "Sour & Lambic",
+            "stout": "Stout & Porter",
+            "lager": "Lager & Pilsner",
+            "belgian": "Belgian",
+            "cider": "Cider",
+            "nonAlcoholic": "Non-alcoholic",
+            "other": "Other"
+        }
     }
 }

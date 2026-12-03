@@ -41,10 +41,10 @@ h1 { font-family:"Unbounded",sans-serif; font-weight:800; color:var(--ink); lett
 .scroll-top { background:var(--card); border:2px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
 .scroll-top .icon { color:var(--ink); }
 .scroll-top-ring circle { stroke:var(--green); }
-.store-search { color:var(--ink); background:var(--card); border:2px solid var(--ink); border-radius:8px; }
-.store-chip { color:var(--ink); background:var(--card); border:2px solid var(--ink); font-weight:600; }
-.store-chip:hover { color:var(--ink); background:var(--mustard); border-color:var(--ink); }
-.store-chip.active { color:var(--kraft); background:var(--ink); border-color:var(--ink); }
-.store-no-results { color:var(--muted); }
+.beer-search { color:var(--ink); background:var(--card); border:2px solid var(--ink); border-radius:8px; }
+.beer-chip { color:var(--ink); background:var(--card); border:2px solid var(--ink); font-weight:600; }
+.beer-chip:hover { color:var(--ink); background:var(--mustard); border-color:var(--ink); }
+.beer-chip.active { color:var(--kraft); background:var(--ink); border-color:var(--ink); }
+.beer-no-results { color:var(--muted); }
 .not-found h2 { color:var(--ink); }
 .not-found-link { background:var(--ink); color:var(--kraft); border-radius:999px; }

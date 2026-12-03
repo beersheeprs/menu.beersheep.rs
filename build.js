@@ -143,8 +143,8 @@ const VENUES = {
 // to it), but it joins the sitemap only once STORE_PUBLIC=true — the repo variable for the release.
 const STORE_PUBLIC = process.env.STORE_PUBLIC === 'true';
 
-// Filter chips on the store page: first matching group by the style's prefix
-// ("IPA - New England" → ipa); anything else is "other". Labels live in i18n (store.groups).
+// Filter chips on the store and bottles pages: first matching group by the style's prefix
+// ("IPA - New England" → ipa); anything else is "other". Labels live in i18n (filter.groups).
 const STYLE_GROUPS = [
     ['ipa', /^IPA\b/i],
     ['paleAle', /^Pale Ale\b/i],
@@ -682,7 +682,8 @@ function extractSections(apiData) {
         if (key !== 'Draft Beers' && Array.isArray(value) && value.length > 0) {
             sections.push({
                 name: key,
-                beers: value.map(mapApiBeer),
+                // style_group: the style chips of the bottles page, like the store's
+                beers: value.map((b) => ({ ...mapApiBeer(b), style_group: styleGroup(b.beer_style) })),
             });
         }
     }

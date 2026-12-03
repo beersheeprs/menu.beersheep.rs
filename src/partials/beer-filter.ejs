@@ -1,0 +1,20 @@
+<%# Search + style chips on the store and bottles pages (cards carry data-search / data-group from
+    snippet.ejs). Shown by beer-filter-script.ejs; without JS every beer is listed. %>
+<%
+   // Filter chips: only style groups present on the menu, in a fixed order
+   var groupOrder = ['ipa', 'paleAle', 'sour', 'stout', 'lager', 'belgian', 'cider', 'nonAlcoholic', 'other'];
+   var groupCounts = {};
+   sections.forEach(function(s) { s.beers.forEach(function(b) { groupCounts[b.style_group] = (groupCounts[b.style_group] || 0) + 1; }); });
+%>
+<div class="beer-filter" hidden>
+    <input type="search" class="beer-search" placeholder="<%= t('filter.search') %>" aria-label="<%= t('filter.search') %>" autocomplete="off">
+    <div class="beer-chips" role="group" aria-label="<%= t('filter.filterLabel') %>">
+        <button type="button" class="beer-chip active" data-group="" aria-pressed="true"><%= t('filter.groups.all') %></button>
+        <% groupOrder.filter(function(g) { return groupCounts[g]; }).forEach(function(g) { %>
+            <button type="button" class="beer-chip" data-group="<%= g %>" aria-pressed="false"><%= t('filter.groups.' + g) %> <span class="beer-chip-count"><%= groupCounts[g] %></span></button>
+        <% }) %>
+    </div>
+</div>
+<p class="beer-no-results" hidden><%= t('filter.noResults') %></p>
+<%# Always in the page: a live region that appears with its text is often not read out %>
+<p class="visually-hidden beer-filter-status" role="status"></p>
