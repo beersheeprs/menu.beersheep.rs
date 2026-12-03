@@ -212,5 +212,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 
 - Templates use EJS `<% ... %>` syntax; partials shared via `include()` with `filename` set so EJS resolves relative paths
 - CSS is a single `src/styles/styles.css` file, copied to `dist/` at build time
+- `dist/sitemap.xml` = `src/assets/sitemap.xml` + the store and `/bday/` entries added at build; `sitemapLastmod()` then dates `/` and `/bottles/` (the garden feed's `Last-Modified`, or the build time when `BEER_DATA` is given) and `/store/` (the store feed's). Drinks and `/bday/` are edited by hand and get no `lastmod`
+- Page titles and descriptions (`<page>.title` / `.desc` in the locale files) name the place (Vračar, Belgrade) for local search
 - Production build injects analytics tags and minifies HTML (with `html-minifier-terser`)
 - Local `.env` is loaded in non-production with Node's built-in `process.loadEnvFile()` (shell variables win)

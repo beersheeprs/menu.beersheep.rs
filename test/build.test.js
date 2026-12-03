@@ -480,3 +480,14 @@ test('birthday stats: optional, localized labels, incomplete entries skipped', (
         await withEnv(JSON.stringify(GOOD), async () => assert.deepEqual(await fetchCheckins(undefined), GOOD));
     });
 }
+
+test('sitemapLastmod: dates only the pages with a known date', () => {
+    const { sitemapLastmod } = require('../build');
+    const xml =
+        '<urlset>\n  <url>\n    <loc>https://menu.beersheep.rs/</loc>\n    <priority>1.0</priority>\n  </url>\n' +
+        '  <url>\n    <loc>https://menu.beersheep.rs/drinks/</loc>\n    <priority>0.6</priority>\n  </url>\n</urlset>\n';
+    const out = sitemapLastmod(xml, { 'https://menu.beersheep.rs/': '2026-12-03T10:00:00.000Z', 'https://menu.beersheep.rs/store/': null });
+    assert.match(out, /<loc>https:\/\/menu\.beersheep\.rs\/<\/loc>\n    <lastmod>2026-12-03T10:00:00\.000Z<\/lastmod>\n    <priority>/);
+    assert.equal(out.match(/<lastmod>/g).length, 1);
+    assert.equal(sitemapLastmod(xml, {}), xml);
+});
