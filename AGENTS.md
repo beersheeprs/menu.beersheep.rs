@@ -223,7 +223,7 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 ## Conventions
 
 - Templates use EJS `<% ... %>` syntax; partials shared via `include()` with `filename` set so EJS resolves relative paths
-- CSS is a single `src/styles/styles.css` file, copied to `dist/` at build time
+- CSS is a single `src/styles/styles.css` file, copied to `dist/` at build time; on the way, `inlinePattern()` puts `src/assets/pattern.svg` into its `--sheep-pattern` variable as a `data:` URL (as a separate file the pattern appeared a frame or two after the page, even from cache or with a preload). Use `var(--sheep-pattern)` for any new use of the pattern
 - `dist/sitemap.xml` = `src/assets/sitemap.xml` + the store and `/bday/` entries added at build; `sitemapLastmod()` then dates `/` and `/bottles/` (the garden feed's `Last-Modified`, or the build time when `BEER_DATA` is given) and `/store/` (the store feed's). Drinks and `/bday/` are edited by hand and get no `lastmod`
 - Page titles and descriptions (`<page>.title` / `.desc` in the locale files) name the place (Vračar, Belgrade) for local search
 - Production build injects analytics tags and minifies HTML (with `html-minifier-terser`)

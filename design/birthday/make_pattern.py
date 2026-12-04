@@ -4,7 +4,8 @@
 One sheep (design/birthday/sheep-mask.svg: beersheep-sheep.svg trimmed to one colour) defined once and placed 26 times at random sizes,
 any angle and either direction, anywhere in the tile: a sheep crossing an edge is drawn again on
 the opposite side, and spacing is measured around the wrap, so the repeat has no seams. The
-page paints it as a CSS mask in the text colour (styles.css .bday-body::before).
+page paints it as a CSS mask in the text colour (styles.css .sheep-bg::before), inlined into
+styles.css at build (build.js inlinePattern()).
 
   python3 design/birthday/make_pattern.py
 """
@@ -20,7 +21,47 @@ PATHS = re.search(r'<svg[^>]*>(.*)</svg>', SHEEP, re.S).group(1)
 # Whole-number coordinates: the sheep is drawn at most ~135 px wide (a third of its 383-unit
 # viewBox), so rounding moves points by under half a pixel and saves a third of the file
 PATHS = re.sub(r'-?\d+\.\d+', lambda m: str(round(float(m.group()))), PATHS)
-PATHS = re.sub(r' (-)', r'\1', PATHS)
+
+
+def compact(d):
+    """Same points, shorter text: each point relative to the one before (small numbers), the command
+    letter only when it changes, no space before a minus. Halves the gzipped file, and the page
+    carries it inside styles.css (inlinePattern() in build.js), so every byte is render-blocking."""
+    tokens = re.findall(r'[MLCZ]|-?\d+', d)
+    out, last, i = [], '', 0
+    x = y = sx = sy = 0
+
+    def nums(values):
+        text = ''
+        for v in values:
+            text += str(v) if not text or v < 0 else f' {v}'
+        return text
+
+    while i < len(tokens):
+        cmd = tokens[i]
+        i += 1
+        if cmd == 'Z':
+            out.append('z')
+            x, y, last = sx, sy, 'z'
+            continue
+        n = 6 if cmd == 'C' else 2
+        pts = [int(t) for t in tokens[i:i + n]]
+        i += n
+        rel = [v - (x if k % 2 == 0 else y) for k, v in enumerate(pts)]
+        text = nums(rel)
+        letter = cmd.lower()
+        if letter == last and letter != 'm':
+            out.append(text if text.startswith('-') else f' {text}')
+        else:
+            out.append(letter + text)
+        x, y = pts[-2], pts[-1]
+        if cmd == 'M':
+            sx, sy = x, y
+        last = letter
+    return ''.join(out)
+
+
+PATHS = re.sub(r' d="([^"]+)"', lambda m: f' d="{compact(m.group(1))}"', PATHS)
 
 TILE = 960
 COUNT = 26
@@ -58,7 +99,7 @@ for x, y, r, width, angle, flip in placed:
             uses.append(f'<use href="#s" transform="translate({cx:.1f} {cy:.1f}) rotate({angle:.0f}) '
                         f'scale({sx:.4f} {s:.4f}) translate({-W / 2:.1f} {-H / 2:.1f})"/>')
 
-svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+svg = (f'<svg xmlns="http://www.w3.org/2000/svg" '
        f'width="{TILE}" height="{TILE}" viewBox="0 0 {TILE} {TILE}">'
        f'<defs><g id="s">{PATHS}</g></defs>{"".join(uses)}</svg>\n')
 out = ROOT / 'src/assets/pattern.svg'
