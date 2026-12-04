@@ -28,6 +28,8 @@
             <% if (sections && sections.length > 0) { %>
                 <%- include('partials/beer-filter') %>
                 <%- include('partials/section-nav') %>
+                <%# One <article> around the sections: without it Safari's Reader shows a single card %>
+                <article>
                 <% sections.forEach((section, s) => { %>
                     <% var slug = section.name.replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').toLowerCase(); %>
                     <section class="beer-section" id="<%= slug %>">
@@ -39,6 +41,7 @@
                         </div>
                     </section>
                 <% }) %>
+                </article>
             <% } else { %>
                 <p><%= t('bottles.empty') %></p>
             <% } %>

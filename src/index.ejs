@@ -25,6 +25,8 @@
         <%- include('partials/header', {pageType}) %>
         <%- include('partials/ld-json', {ldJson}) %>
         <main>
+            <%# One <article> around the list: without it Safari's Reader shows a single card %>
+            <article>
             <div class="grid">
                 <% if (beers.data && beers.data.length> 0) { %>
                     <% beers.data.forEach((beer, i) => { %>
@@ -34,6 +36,7 @@
                     <p><%= t('taps.empty') %></p>
                 <% } %>
             </div>
+            </article>
             <%- include('partials/scroll-top') %>
         </main>
     </div>
