@@ -49,7 +49,7 @@ TEXT = {
 
 LOGO_SVG = (HERE / 'beersheep-logo.svg').read_text()
 # The /birthday/ page's background pattern (make_pattern.py): one sheep in <defs>, placed by <use>
-PATTERN_SVG = (HERE.parents[1] / 'src/assets/birthday-pattern.svg').read_text()
+PATTERN_SVG = (HERE.parents[1] / 'src/assets/pattern.svg').read_text()
 PATTERN_TILE = float(re.search(r'viewBox="0 0 ([\d.]+)', PATTERN_SVG).group(1))
 PATTERN_SHEEP = re.search(r'<g id="s">(.*?)</g></defs>', PATTERN_SVG, re.S).group(1)
 PATTERN_USES = ''.join(re.findall(r'<use [^>]*/>', PATTERN_SVG))
