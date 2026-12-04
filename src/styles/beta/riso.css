@@ -21,7 +21,7 @@ h1 { font-family:"Rubik Mono One",sans-serif; font-weight:400; color:var(--blue)
   font-size:clamp(1.1rem,3.2vw,1.45rem); margin:40px 0 22px; }
 .grid { gap:28px; }
 .snippet { background:var(--paper); border:2px solid var(--blue); border-radius:0; box-shadow:7px 7px 0 var(--pink); }
-.snippet-header { border-bottom:2px dashed var(--blue); }
+.snippet-top { border-bottom:2px dashed var(--blue); }
 .snippet-name { color:var(--blue); font-weight:800; letter-spacing:-.01em; }
 .abv-badge { background:var(--pink); color:#fff; border-radius:0; font-weight:700; padding:3px 9px; }
 .producer { color:var(--soft); font-weight:500; }

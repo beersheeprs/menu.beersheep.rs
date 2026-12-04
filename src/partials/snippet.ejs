@@ -3,7 +3,8 @@
     style_group (store and bottles): the search text and style chip of partials/beer-filter.ejs %>
 <div class="snippet" itemscope itemtype="https://schema.org/<%= isStore ? 'Product' : 'MenuItem' %>"<% if (item.style_group) { %> data-search="<%= [item.name, item.brewery, item.style].join(' ').toLowerCase() %>" data-group="<%= item.style_group %>"<% } %>>
     <% if (item.tap_num) { %><meta itemprop="identifier" content="#tap<%= item.tap_num %>"><% } %>
-    <div class="snippet-header">
+    <%# Not "snippet-header": Safari's Reader takes a "header" class as the page title %>
+    <div class="snippet-top">
         <div class="title-row">
             <h2 class="snippet-name" itemprop="name">
                 <% if(item.tap_num) { %>

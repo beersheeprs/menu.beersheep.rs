@@ -264,7 +264,7 @@ h1 {
   flex-direction: column;
 }
 
-.snippet-header {
+.snippet-top {
   padding: 16px 16px 12px;
   border-bottom: 1px solid var(--c-line);
   flex-shrink: 0;
@@ -548,7 +548,7 @@ h1 {
     box-shadow: var(--c-shadow-lg);
   }
 
-  .snippet-header {
+  .snippet-top {
     padding: 18px 20px 15px;
     min-height: auto;
   }
@@ -656,7 +656,7 @@ h1 {
     letter-spacing: 0.5px;
   }
 
-  .snippet-header {
+  .snippet-top {
     padding: 14px 14px 10px;
     min-height: 85px;
   }
@@ -692,7 +692,7 @@ h1 {
 
 /* Very small screens */
 @media (max-width: 360px) {
-  .snippet-header {
+  .snippet-top {
     min-height: 95px;
   }
 
@@ -1086,7 +1086,7 @@ header {
     background-color: white;
   }
 
-  .snippet-header {
+  .snippet-top {
     padding: 2mm 3mm 1.5mm;
     border-bottom-color: #ddd;
     min-height: auto;
