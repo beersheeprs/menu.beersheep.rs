@@ -84,6 +84,28 @@ body {
   margin: 0 auto;
 }
 
+/* Page background (garden, store, 404 and /bday/ pages; not beta themes or the recap):
+   small BeerSheep sheep at random sizes and angles (src/assets/birthday-pattern.svg, from
+   design/birthday/make_pattern.py), a mask in the text colour, so it follows light/dark;
+   fixed behind everything, the cards stay solid on top */
+.sheep-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--c-ink);
+  opacity: 0.06;
+  -webkit-mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
+  mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
+  pointer-events: none;
+}
+
+@media print {
+  .sheep-bg::before {
+    display: none;
+  }
+}
+
 .container {
   padding: 10px;
 }
@@ -1512,21 +1534,6 @@ header {
     var(--c-surface);
   border: 1px solid var(--c-line);
   overflow: hidden;
-}
-
-/* /bday/ background: small BeerSheep sheep at random sizes and angles
-   (src/assets/birthday-pattern.svg, from design/bday/make_pattern.py), a mask in the text
-   colour, so it follows light/dark; fixed behind everything, the cards stay solid on top */
-.bday-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--c-ink);
-  opacity: 0.06;
-  -webkit-mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
-  mask: url("/birthday-pattern.svg") 0 0 / 960px 960px repeat;
-  pointer-events: none;
 }
 
 .bday-hero .bunting {

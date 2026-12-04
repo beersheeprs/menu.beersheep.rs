@@ -13,7 +13,7 @@
     <%- include('partials/head', {pageType: '404'}) %>
 </head>
 
-<body>
+<body<% if (!theme) { %> class="sheep-bg"<% } %>>
     <%- iconSprite %>
     <div class="container">
         <%- include('partials/header', {pageType: '404'}) %>
