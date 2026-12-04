@@ -85,8 +85,10 @@
             <div class="size-price">
                 <%# prices: [{ volume_ml, price }], already filtered and sorted in build.js %>
                 <% if (item.prices && item.prices.length > 0) { %>
-                    <% item.prices.forEach(function(entry) { %>
-                        <span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                    <%# &#32;: the minifier drops the plain space between entries, and Reader
+                        (no CSS gap) would print "450 RSD0.5L"; flex ignores the space %>
+                    <% item.prices.forEach(function(entry, i) { %>
+                        <% if (i) { %>&#32;<% } %><span itemprop="offers" itemscope itemtype="https://schema.org/Offer">
                             <meta itemprop="priceCurrency" content="RSD">
                             <span class="size"><%= entry.volume_ml / 1000 %>L:</span>
                             <span class="price"><data itemprop="price" value="<%= entry.price %>"><%= entry.price %> <%= t('snippet.currency') %></data></span>
@@ -94,8 +96,8 @@
                     <% }) %>
                 <% } else if (isStore && item.sizes && item.sizes.length > 0) { %>
                     <%# The store lists volumes but no prices; each volume keeps its own container %>
-                    <% item.sizes.forEach(function(c) { %>
-                        <span class="container-size">
+                    <% item.sizes.forEach(function(c, i) { %>
+                        <% if (i) { %>&#32;<% } %><span class="container-size">
                             <% if (c.style === 'can') { %><%- icon('jar') %><% } %>
                             <% if (c.style === 'bottle') { %><%- icon('wine-bottle') %><% } %>
                             <%= c.volume_ml / 1000 %>L
