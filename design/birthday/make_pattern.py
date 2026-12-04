@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sheep pattern tile for the /birthday/ page background → src/assets/birthday-pattern.svg
+"""Sheep pattern tile for the background of every page → src/assets/pattern.svg
 
 One sheep (design/birthday/sheep-mask.svg: beersheep-sheep.svg trimmed to one colour) defined once and placed 26 times at random sizes,
 any angle and either direction, anywhere in the tile: a sheep crossing an edge is drawn again on
@@ -61,6 +61,6 @@ for x, y, r, width, angle, flip in placed:
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
        f'width="{TILE}" height="{TILE}" viewBox="0 0 {TILE} {TILE}">'
        f'<defs><g id="s">{PATHS}</g></defs>{"".join(uses)}</svg>\n')
-out = ROOT / 'src/assets/birthday-pattern.svg'
+out = ROOT / 'src/assets/pattern.svg'
 out.write_text(svg)
 print(f'{out.relative_to(ROOT)}: {len(placed)} sheep, {len(svg)} bytes')
