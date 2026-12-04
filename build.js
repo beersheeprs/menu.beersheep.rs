@@ -91,34 +91,40 @@ function mapApiBeer(apiBeer) {
 }
 
 /**
- * Untappd check-ins from CHECKIN_DATA (JSON, e.g. test/fixtures/checkins.json) or the
- * Worker's API_ORIGIN/checkins: the garden's Venue Stats, scraped by the feeder from the public
- * Untappd venue page on each run (no API key): { updated_at, venue: { url, total, unique_users, month } },
+ * Untappd check-ins of a venue from its env var (JSON, e.g. test/fixtures/checkins.json) or the
+ * Worker: the venue's Venue Stats, scraped by the feeder from its public Untappd page on each run
+ * (no API key): { updated_at, venue: { url, total, unique_users, month } },
  * month = Untappd's "Monthly" (last 4 weeks).
  * Optional: no data, a 404 or any error → null, and the pages build without check-ins.
  */
-/** The check-ins JSON when it has a usable garden total, else null (with a warning) */
-function validCheckins(data) {
+const CHECKIN_SOURCES = {
+    garden: { path: '/checkins', env: 'CHECKIN_DATA', log: 'Check-ins' },
+    store: { path: '/store/checkins', env: 'STORE_CHECKIN_DATA', log: 'Check-ins (store)' },
+};
+
+/** The check-ins JSON when it has a usable venue total, else null (with a warning) */
+function validCheckins(data, log = 'Check-ins') {
     if (Number.isInteger(data?.venue?.total) && data.venue.total > 0) return data;
-    console.warn('Check-ins: no usable venue total in the data — building without them');
+    console.warn(`${log}: no usable venue total in the data — building without them`);
     return null;
 }
 
-async function fetchCheckins(apiOrigin) {
+async function fetchCheckins(apiOrigin, venue = 'garden') {
+    const { path: apiPath, env, log } = CHECKIN_SOURCES[venue];
     try {
-        if (process.env.CHECKIN_DATA) {
-            console.log('Check-ins: using CHECKIN_DATA env var');
-            return validCheckins(JSON.parse(process.env.CHECKIN_DATA));
+        if (process.env[env]) {
+            console.log(`${log}: using ${env} env var`);
+            return validCheckins(JSON.parse(process.env[env]), log);
         }
         if (!apiOrigin) return null;
         // A slow Worker must not hold up the deploy
-        const res = await fetch(`${apiOrigin}/checkins`, { signal: AbortSignal.timeout(10000) });
+        const res = await fetch(`${apiOrigin}${apiPath}`, { signal: AbortSignal.timeout(10000) });
         // 404: no stats fed yet — not a problem, nothing to warn about
         if (res.status === 404) return null;
         if (!res.ok) throw new Error(`API returned ${res.status}`);
         return validCheckins(await res.json());
     } catch (error) {
-        console.warn(`Check-ins: ${error.message} — building without them`);
+        console.warn(`${log}: ${error.message} — building without them`);
         return null;
     }
 }
@@ -730,8 +736,9 @@ async function build() {
             validateBeers(section.beers);
         }
 
-        // Untappd check-ins at the garden (footer): optional, never fail the build
+        // Untappd check-ins of each venue (footer): optional, never fail the build
         const checkins = await fetchCheckins(process.env.API_ORIGIN);
+        const storeCheckins = await fetchCheckins(process.env.API_ORIGIN, 'store');
 
         // The last deploy's taps, for the "new" badges (optional, never fails the build)
         const previousTaps = await fetchPreviousTaps();
@@ -863,6 +870,8 @@ async function build() {
                         ...common,
                         venue: VENUES.store,
                         otherVenue: VENUES.garden,
+                        // Beta themes get no check-ins (their common has none)
+                        checkinVenue: common.theme ? null : storeCheckins?.venue || null,
                         sections: storeSections,
                         ldJson: ldJson(storeSections, 'store', t, base, localize),
                         pageType: 'store',
