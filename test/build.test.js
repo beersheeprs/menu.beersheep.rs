@@ -550,3 +550,15 @@ test('markNewOnTap gives no badges without a usable previous list', () => {
     markNewOnTap(many, [{ untappd_url: 'https://untappd.com/b/beer/999' }]);
     assert.ok(many.every((b) => b.new_until === null));
 });
+
+test('inlinePattern puts the SVG into --sheep-pattern as a data: URL, once', () => {
+    const { inlinePattern } = require('../build');
+    const css = ':root {\n  --sheep-pattern: url("/pattern.svg");\n}\n.a { mask: var(--sheep-pattern); }';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg">\n  <use href="#s"/>\n  <path d="M0 0 L5 5" fill="#000"/>\n</svg>\n';
+    const out = inlinePattern(css, svg);
+    assert.match(out, /--sheep-pattern: url\("data:image\/svg\+xml,%3Csvg xmlns='http:\/\/www\.w3\.org\/2000\/svg'%3E/);
+    assert.ok(!out.includes('/pattern.svg'));
+    assert.ok(!/url\("data:[^"]*[#<>\n]/.test(out), 'no raw #, <, > or newline in the URL');
+    assert.equal(out.match(/data:/g).length, 1);
+    assert.throws(() => inlinePattern('.a {}', svg), /no --sheep-pattern/);
+});

@@ -654,6 +654,23 @@ function keepReferrerJs(to) {
     );
 }
 
+/**
+ * The sheep pattern inside styles.css: `--sheep-pattern: url("/pattern.svg")` becomes a data: URL of
+ * the SVG, so the mask is there at the first paint (as a separate file it arrived a frame or two
+ * later, and every page flashed without its pattern). Defined once, so the SVG is in the CSS once.
+ * Minimal URL encoding (SVG text compresses far better than base64).
+ */
+function inlinePattern(css, svg) {
+    const decl = '--sheep-pattern: url("/pattern.svg");';
+    if (!css.includes(decl)) throw new Error(`styles.css has no ${decl}`);
+    const data = svg
+        .trim()
+        .replace(/\s+/g, ' ')
+        .replace(/"/g, "'")
+        .replace(/[%#<>{}]/g, encodeURIComponent);
+    return css.replace(decl, () => `--sheep-pattern: url("data:image/svg+xml,${data}");`);
+}
+
 function writeRedirect(file, target) {
     const url = `https://menu.beersheep.rs${target}`;
     fs.writeFileSync(
@@ -777,6 +794,8 @@ async function build() {
                 console.debug(`   ✓ ${src} → ${dest}`);
             }
         });
+        const cssFile = path.join(distDir, 'styles.css');
+        fs.writeFileSync(cssFile, inlinePattern(fs.readFileSync(cssFile, 'utf8'), fs.readFileSync('./src/assets/pattern.svg', 'utf8')));
 
         await addThumbnails(
             [beerData, ...bottleSections, ...(storeSections || [])].flatMap((s) => s.beers || s),
@@ -1095,6 +1114,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+    inlinePattern,
     fetchCheckins,
     markNewOnTap,
     NEW_ON_TAP_DAYS,
