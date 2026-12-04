@@ -203,7 +203,7 @@
         "title": "{venue} on Untappd",
         "total": "check-ins",
         "people": "people",
-        "month": "in the last 4 weeks"
+        "month": "check-ins in the last 4 weeks"
     },
     "filter": {
         "search": "Search beer, brewery or style",
