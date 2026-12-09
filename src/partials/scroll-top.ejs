@@ -12,11 +12,20 @@
   var c = document.querySelector('.scroll-top-ring circle');
   if (!c) return;
   if (CSS.supports('animation-timeline: scroll(root)')) return;
-  window.addEventListener('scroll', function(){
-    var pct = document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    // Rubber-band overscroll can take scrollTop past either end
-    pct = isNaN(pct) ? 0 : Math.min(1, Math.max(0, pct));
+  var root = document.documentElement;
+  function update(){
+    var max = root.scrollHeight - root.clientHeight;
+    // Nothing to scroll: empty. Rubber-band overscroll can take scrollTop
+    // past either end, so clamp.
+    var pct = max > 0 ? Math.min(1, Math.max(0, root.scrollTop / max)) : 0;
     c.style.strokeDashoffset = 125.66 * (1 - pct);
-  });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  // Restored scroll position (reload, back/forward cache)
+  window.addEventListener('pageshow', update);
+  // Page height changes without a scroll (filter chips, search, images)
+  if (window.ResizeObserver) new ResizeObserver(update).observe(root);
+  update();
 })();
 </script>
