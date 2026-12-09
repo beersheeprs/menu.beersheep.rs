@@ -14,7 +14,9 @@
   if (CSS.supports('animation-timeline: scroll(root)')) return;
   window.addEventListener('scroll', function(){
     var pct = document.documentElement.scrollTop / (document.documentElement.scrollHeight - document.documentElement.clientHeight);
-    c.style.strokeDashoffset = 125.66 * (1 - (isNaN(pct) ? 0 : pct));
+    // Rubber-band overscroll can take scrollTop past either end
+    pct = isNaN(pct) ? 0 : Math.min(1, Math.max(0, pct));
+    c.style.strokeDashoffset = 125.66 * (1 - pct);
   });
 })();
 </script>

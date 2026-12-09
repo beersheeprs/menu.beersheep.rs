@@ -817,7 +817,9 @@ h1 {
 
 @supports (animation-timeline: scroll(root)) {
   .scroll-top-ring circle {
-    animation: fill-ring linear;
+    /* both: Safari's rubber-band overscroll takes the timeline past 100%
+       (and below 0%); without a fill the ring would drop back to empty */
+    animation: fill-ring linear both;
     animation-timeline: scroll(root);
   }
 }
