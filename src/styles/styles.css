@@ -455,7 +455,6 @@ h1 {
   margin-bottom: 16px;
   font-size: 0.92rem;
   line-height: 1.5;
-  flex: 1;
 }
 
 .snippet-prices {
@@ -863,7 +862,10 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
+  /* Always at the bottom of the details, just above the prices, with or
+     without a description, so the ratings of a row line up */
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .circles {
@@ -889,7 +891,7 @@ h1 {
   content: "○ ○ ○ ○ ○";
 }
 
-.rating-value {
+.circle-rating .value {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--c-ink);
@@ -1228,10 +1230,11 @@ header {
   .circle-rating {
     --empty: #ddd;
     margin-top: 2px;
+    padding-top: 0;
     gap: 4px;
   }
 
-  .rating-value {
+  .circle-rating .value {
     color: black;
     font-size: 7.5pt;
   }
