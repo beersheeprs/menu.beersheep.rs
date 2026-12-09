@@ -589,11 +589,21 @@ h1 {
     flex-shrink: 0;
   }
 
+  /* Producer left, style right; badges ("New on tap", "also on tap")
+     get a row of their own below */
   .snippet-subtitle {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: auto auto;
     justify-content: space-between;
+    column-gap: 12px;
     margin-top: 5px;
     padding-right: 0;
+  }
+
+  .snippet-subtitle .on-tap-badge,
+  .snippet-subtitle .new-badge {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 
   .snippet-content {
