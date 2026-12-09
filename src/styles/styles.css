@@ -393,6 +393,13 @@ h1 {
   gap: 16px;
 }
 
+/* No description: the label alone, centred, instead of at the left with
+   an empty column beside it */
+.snippet-content.no-desc {
+  justify-content: center;
+  align-items: center;
+}
+
 .snippet-image {
   width: 100px;
   height: 100px;
@@ -468,7 +475,7 @@ h1 {
 
 .snippet-description {
   color: var(--c-text);
-  margin-bottom: 16px;
+  margin: 0;
   font-size: 0.92rem;
   line-height: 1.5;
 }
@@ -627,6 +634,7 @@ h1 {
     padding-right: 0;
   }
 
+  .snippet-subtitle .circle-rating,
   .snippet-subtitle .on-tap-badge,
   .snippet-subtitle .new-badge {
     grid-column: 1 / -1;
@@ -694,7 +702,6 @@ h1 {
   }
 
   .snippet-description {
-    margin-bottom: 14px;
     font-size: 0.9rem;
   }
 
@@ -878,10 +885,6 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  /* Always at the bottom of the details, just above the prices, with or
-     without a description, so the ratings of a row line up */
-  margin-top: auto;
-  padding-top: 12px;
 }
 
 .circles {
@@ -1221,7 +1224,6 @@ header {
     color: #333;
     font-size: 7pt;
     line-height: 1.25;
-    margin-bottom: 2mm;
   }
 
   .snippet-prices {
@@ -1247,7 +1249,6 @@ header {
   .circle-rating {
     --empty: #ddd;
     margin-top: 2px;
-    padding-top: 0;
     gap: 4px;
   }
 
@@ -1960,3 +1961,4 @@ header {
     display: none !important;
   }
 }
+

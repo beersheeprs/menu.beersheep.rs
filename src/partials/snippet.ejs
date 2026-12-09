@@ -35,6 +35,18 @@
                 <% if (item.serving_style === 'bottle') { %> <%- icon('wine-bottle') %><% } %>
                 <% } %>
             </div>
+            <% if(item.rating) { %>
+                <%# In the header: a fact about the beer, like ABV and style, the same
+                    place on every card. role="img": a label on a plain div is ignored, and the dots would be read out %>
+                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(1) %>" role="img" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
+                    <meta itemprop="ratingValue" content="<%= item.rating.toFixed(2) %>">
+                    <meta itemprop="bestRating" content="5">
+                    <div class="circles">● ● ● ● ●</div>
+                    <div><span class="value">
+                            <%= item.rating.toFixed(2) %>
+                        </span><span class="rating-label">/5</span></div>
+                </div>
+            <% } %>
             <% if (item.new_until) { %>
                 <%# Taps only (build.js markNewOnTap); the page's script hides it once data-until passes %>
                 <div class="new-badge" data-until="<%= item.new_until %>"><%= t('snippet.newOnTap') %></div>
@@ -44,7 +56,9 @@
             <% } %>
         </div>
     </div>
-    <div class="snippet-content">
+    <% var description = localize.description(item); %>
+    <%# No description (most bottles and store beers): just the label, centred %>
+    <div class="snippet-content<%= description ? '' : ' no-desc' %>">
         <%
            var labelSrc = item.image_thumb || item.image_hd_url || item.image_url;
            var isHd = !!item.image_hd_url;
@@ -60,25 +74,13 @@
             <% } %>
             <% if (item.untappd_url) { %></a><% } %>
         </div>
+        <% if (description) { %>
         <div class="snippet-details">
-            <% var description = localize.description(item); %>
-            <% if (description) { %>
-                <p class="snippet-description" itemprop="description">
-                    <%= description %>
-                </p>
-            <% } %>
-            <% if(item.rating) { %>
-                <%# role="img": a label on a plain div is ignored, and the dots would be read out %>
-                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(1) %>" role="img" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
-                    <meta itemprop="ratingValue" content="<%= item.rating.toFixed(2) %>">
-                    <meta itemprop="bestRating" content="5">
-                    <div class="circles">● ● ● ● ●</div>
-                    <div><span class="value">
-                            <%= item.rating.toFixed(2) %>
-                        </span><span class="rating-label">/5</span></div>
-                </div>
-            <% } %>
+            <p class="snippet-description" itemprop="description">
+                <%= description %>
+            </p>
         </div>
+        <% } %>
     </div>
     <div class="snippet-prices">
         <div class="price-option">
