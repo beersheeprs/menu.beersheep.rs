@@ -49,7 +49,7 @@
            var labelSrc = item.image_thumb || item.image_hd_url || item.image_url;
            var isHd = !!item.image_hd_url;
         %>
-        <div class="snippet-image<%= isHd ? ' has-hd' : '' %>">
+        <div class="snippet-image<%= isHd ? ' has-hd' : '' %><%= labelSrc ? '' : ' is-placeholder' %>">
             <% if (item.untappd_url) { %><a href="<%= item.untappd_url %>" target="_blank" rel="noopener" aria-label="<%= t('snippet.untappd', { name: item.name }) %> (<%= t('footer.opensNewTab') %>)"><% } %>
             <% if (labelSrc) { %>
                 <%# The first cards are on screen at load: fetch them first instead of lazily %>

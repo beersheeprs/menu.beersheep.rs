@@ -411,12 +411,22 @@ h1 {
   font-size: 2rem;
 }
 
+.snippet-image.is-placeholder .placeholder {
+  font-size: 4rem;
+}
+
 /* HD labels get a larger container, no frame — many have transparent backgrounds */
 .snippet-image.has-hd {
   width: 200px;
   height: 200px;
   border: none;
   background-color: transparent;
+}
+
+/* No label at all: the HD size too, so the card doesn't look empty; keeps its frame */
+.snippet-image.is-placeholder {
+  width: 200px;
+  height: 200px;
 }
 
 /* Size img to the label's own aspect ratio so the radius hugs the visible image */
@@ -617,7 +627,8 @@ h1 {
     width: 120px;
     height: 120px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 200px;
     height: 200px;
   }
@@ -660,7 +671,8 @@ h1 {
     height: 100px;
     align-self: center;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 170px;
     height: 170px;
     align-self: center;
@@ -710,7 +722,8 @@ h1 {
   .snippet-image {
     height: 100px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     height: 170px;
   }
 
@@ -744,7 +757,8 @@ h1 {
   .snippet-image {
     height: 100px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     height: 170px;
   }
 
@@ -1177,7 +1191,8 @@ header {
     height: 14mm;
     border-radius: 2px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 22mm;
     height: 22mm;
     border-radius: 2px;
