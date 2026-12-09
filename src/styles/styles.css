@@ -286,6 +286,22 @@ h1 {
   height: 100%;
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
+}
+
+/* Two cards a row on a narrow window (about 769–960px): next to a 200px
+   label the text got about 100px and the rating dots wrapped. Stack the
+   label over the text there, as on phones (screen only: print cards are
+   narrow too and keep their row) */
+@media screen {
+  @container (max-width: 440px) {
+    .snippet-content {
+      flex-direction: column;
+    }
+    .snippet-image {
+      align-self: center;
+    }
+  }
 }
 
 .snippet-header {
@@ -871,6 +887,7 @@ h1 {
 .circles {
   position: relative;
   display: inline-block;
+  white-space: nowrap;
   font-size: var(--size);
   letter-spacing: var(--gap);
   color: var(--empty);
