@@ -286,22 +286,6 @@ h1 {
   height: 100%;
   display: flex;
   flex-direction: column;
-  container-type: inline-size;
-}
-
-/* Two cards a row on a narrow window (about 769–960px): next to a 200px
-   label the text got about 100px and the rating dots wrapped. Stack the
-   label over the text there, as on phones (screen only: print cards are
-   narrow too and keep their row) */
-@media screen {
-  @container (max-width: 440px) {
-    .snippet-content {
-      flex-direction: column;
-    }
-    .snippet-image {
-      align-self: center;
-    }
-  }
 }
 
 .snippet-header {
@@ -596,8 +580,14 @@ h1 {
 
 /* Tablet and Desktop - Override mobile styles */
 @media (min-width: 769px) {
+  /* Tablets (769–1023px): one card a row, not too wide. Two cards there
+     left about 350–480px each: next to a 200px label the text got squeezed
+     and the cards stacked into tall, narrow columns */
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
     gap: 25px;
   }
 
@@ -663,6 +653,14 @@ h1 {
   .size-price {
     gap: 18px;
     flex-wrap: nowrap;
+  }
+}
+
+/* Two cards a row from 1024px (the usual tablet / laptop step) */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: none;
   }
 }
 
@@ -1148,6 +1146,7 @@ header {
 
   .grid {
     grid-template-columns: repeat(2, 1fr);
+    max-width: none;
     gap: 3mm;
     margin-bottom: 4mm;
   }
