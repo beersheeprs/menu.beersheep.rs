@@ -64,7 +64,7 @@
            var isHd = !!item.image_hd_url;
         %>
         <div class="snippet-image<%= isHd ? ' has-hd' : '' %><%= labelSrc ? '' : ' is-placeholder' %>">
-            <% if (item.untappd_url) { %><a href="<%= item.untappd_url %>" target="_blank" rel="noopener" aria-label="<%= t('snippet.untappd', { name: item.name }) %> (<%= t('footer.opensNewTab') %>)"><% } %>
+            <% if (item.untappd_url) { %><a href="<%= item.untappd_url %>" target="_blank" rel="noopener" aria-label="<%= t('snippet.untappd', { name: item.name }) %>"><% } %>
             <% if (labelSrc) { %>
                 <%# The first cards are on screen at load: fetch them first instead of lazily %>
                 <img src="<%= labelSrc %>" alt="<%= item.name %>" itemprop="image"
