@@ -48,3 +48,52 @@ h1 { font-family:"Unbounded",sans-serif; font-weight:800; color:var(--ink); lett
 .beer-no-results { color:var(--muted); }
 .not-found h2 { color:var(--ink); }
 .not-found-link { background:var(--ink); color:var(--kraft); border-radius:999px; }
+.new-badge { color:#fff; background:var(--rust); border:2px solid var(--ink); border-radius:6px; transform:rotate(-2deg); font-weight:800; padding:2px 9px; }
+.beer-chip-count { font-weight:500; }
+.beer-chip.active .beer-chip-count { color:var(--kraft); }
+.drinks-item { color:var(--ink); border-bottom:2px dashed var(--ink); font-weight:600; }
+.drinks-note { color:var(--muted); font-weight:500; }
+.drinks-price .size { color:var(--muted); }
+.drinks-price .price { color:var(--green); font-family:"Unbounded",sans-serif; font-weight:700; font-size:1rem; }
+.drinks-serving { color:var(--muted); font-weight:600; }
+.drinks-group { color:var(--rust); font-family:"Unbounded",sans-serif; font-weight:700; letter-spacing:.04em; }
+.checkins { background:var(--card); border:2px solid var(--ink); border-radius:10px; box-shadow:5px 5px 0 var(--ink); }
+.checkins-title { color:var(--ink); font-weight:700; }
+.checkins-title .icon { color:var(--green); }
+.checkins-stat + .checkins-stat { border-left:2px dashed var(--ink); }
+.checkins-stat b { font-family:"Unbounded",sans-serif; font-weight:800; color:var(--green); }
+.checkins-stat span { color:var(--muted); font-weight:600; }
+/* Garden birthday: banner + /bday/ */
+.bday-banner { background:var(--card); border:2px solid var(--ink); border-radius:10px; box-shadow:5px 5px 0 var(--ink); margin:0 0 30px; }
+.bday-banner-icon { background:var(--mustard); color:var(--ink); border:2px solid var(--ink); }
+.bday-banner-text strong { font-family:"Unbounded",sans-serif; font-weight:700; color:var(--ink); }
+.bday-banner-text span { color:var(--muted); font-weight:600; }
+.bday-banner-music .icon { color:var(--green); }
+.bday-countdown { color:var(--rust); font-weight:800; }
+.bday-button { background:var(--ink); color:var(--kraft); border:2px solid var(--ink); }
+.bday-button:hover { background:var(--green); color:#fff; }
+.bday-button-ghost { background:var(--card); color:var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.bday-button-ghost:hover { background:var(--mustard); color:var(--ink); }
+.bday-hero { border:2px solid var(--ink); border-radius:10px; box-shadow:6px 6px 0 var(--ink);
+  background:
+    radial-gradient(circle at 12% 30%, var(--green) 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 22%, var(--mustard) 0 6px, transparent 7px),
+    radial-gradient(circle at 94% 82%, var(--rust) 0 5px, transparent 6px),
+    radial-gradient(circle at 5% 88%, var(--ink) 0 4px, transparent 5px),
+    radial-gradient(circle at 92% 50%, var(--green) 0 3px, transparent 4px),
+    radial-gradient(circle at 6% 55%, var(--mustard) 0 4px, transparent 5px),
+    var(--card); }
+.bday-badge { background:var(--mustard); color:var(--ink); border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); transform:rotate(-4deg); }
+.bday-badge-age { font-family:"Unbounded",sans-serif; font-weight:800; }
+.bday-badge-label { font-weight:800; }
+.bday-eyebrow { color:var(--green); font-weight:800; }
+.bday-lead { color:var(--ink); font-weight:500; }
+.bday-countdown-big { font-family:"Unbounded",sans-serif; }
+.bday-stats-list li, .bday-fact, .bday-program-list li { background:var(--card); border:2px solid var(--ink); border-radius:10px; box-shadow:4px 4px 0 var(--ink); }
+.bday-stat-value { font-family:"Unbounded",sans-serif; font-weight:800; color:var(--green); }
+.bday-stat-label { color:var(--muted); font-weight:600; }
+.bday-fact dt { color:var(--rust); font-weight:800; }
+.bday-fact dd { color:var(--ink); font-weight:600; }
+.bday-fact a { color:var(--green); }
+.bday-fact-note, .bday-program-soon { color:var(--muted); }
+.bday-program-time { color:var(--rust); font-weight:800; }

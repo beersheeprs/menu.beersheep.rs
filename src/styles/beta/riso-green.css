@@ -53,3 +53,50 @@ h1 { font-family:"Rubik Mono One",sans-serif; font-weight:400; color:var(--blue)
 .beer-no-results { color:var(--soft); }
 .not-found h2 { color:var(--blue); }
 .not-found-link { background:var(--green); color:#fff; border-radius:0; box-shadow:4px 4px 0 var(--blue); }
+.new-badge { color:#fff; background:var(--green); border:none; border-radius:0; font-weight:700; padding:2px 9px; box-shadow:3px 3px 0 var(--blue); }
+.beer-chip.active .beer-chip-count { color:#fff; }
+.drinks-item { color:var(--blue); border-bottom:2px dashed var(--blue); font-weight:600; }
+.drinks-note { color:var(--soft); font-weight:500; }
+.drinks-price .size { color:var(--soft); }
+.drinks-price .price { font-size:1rem; }
+.drinks-serving { color:var(--soft); }
+.drinks-group { color:var(--blue); font-family:"Rubik Mono One",sans-serif; font-weight:400; letter-spacing:0; display:inline-block;
+  background:linear-gradient(transparent 55%, rgba(0,169,92,.6) 55%); padding:0 4px; }
+.checkins { background: radial-gradient(var(--dots) 1.1px, transparent 1.5px) 0 0 / 6px 6px, var(--paper); border:2px solid var(--blue); border-radius:0; box-shadow:7px 7px 0 var(--green); }
+.checkins-title { color:var(--blue); font-weight:700; }
+.checkins-title .icon { color:var(--green-deep); }
+.checkins-stat + .checkins-stat { border-left:2px dashed var(--blue); }
+.checkins-stat b { font-family:"Rubik Mono One",sans-serif; font-weight:400; color:var(--blue); text-shadow:3px 2px 0 rgba(0,169,92,.85); }
+.checkins-stat span { color:var(--soft); font-weight:600; }
+/* Garden birthday: banner + /bday/ */
+.bday-banner { background:var(--paper); border:2px solid var(--blue); border-radius:0; box-shadow:7px 7px 0 var(--green); margin:0 0 32px; }
+.bday-banner-icon { background:var(--green); color:#fff; box-shadow:3px 3px 0 var(--blue); }
+.bday-banner-text strong { color:var(--blue); font-weight:800; }
+.bday-banner-text span { color:var(--soft); }
+.bday-banner-music .icon { color:var(--green-deep); }
+.bday-countdown { color:var(--green-deep); font-weight:800; }
+.bday-button { background:var(--blue); color:#fff; border-radius:0; box-shadow:4px 4px 0 var(--green); }
+.bday-button:hover { background:var(--green-deep); }
+.bday-button-ghost { background:var(--paper); color:var(--blue); box-shadow:inset 0 0 0 2px var(--blue), 4px 4px 0 var(--green); }
+.bday-button-ghost:hover { background:rgba(0,169,92,.25); }
+.bday-hero { border:2px solid var(--blue); border-radius:0; box-shadow:8px 8px 0 var(--green);
+  background:
+    radial-gradient(circle at 12% 30%, var(--green) 0 5px, transparent 6px),
+    radial-gradient(circle at 85% 22%, var(--blue) 0 5px, transparent 6px),
+    radial-gradient(circle at 94% 82%, var(--green) 0 6px, transparent 7px),
+    radial-gradient(circle at 5% 88%, var(--blue) 0 4px, transparent 5px),
+    radial-gradient(var(--dots) 1.1px, transparent 1.5px) 0 0 / 6px 6px,
+    var(--paper); }
+.bday-badge { background:var(--green); color:#fff; box-shadow:7px 5px 0 var(--blue); }
+.bday-badge-age { font-family:"Rubik Mono One",sans-serif; font-weight:400; }
+.bday-eyebrow { color:var(--green-deep); font-weight:800; }
+.bday-lead { color:var(--blue); }
+.bday-countdown-big { font-family:"Rubik Mono One",sans-serif; font-weight:400; color:var(--blue); text-shadow:3px 2px 0 rgba(0,169,92,.85); }
+.bday-stats-list li, .bday-fact, .bday-program-list li { background:var(--paper); border:2px solid var(--blue); border-radius:0; box-shadow:5px 5px 0 var(--green); }
+.bday-stat-value { font-family:"Rubik Mono One",sans-serif; font-weight:400; color:var(--blue); text-shadow:3px 2px 0 rgba(0,169,92,.85); }
+.bday-stat-label { color:var(--soft); font-weight:600; }
+.bday-fact dt { color:var(--green-deep); font-weight:800; }
+.bday-fact dd { color:var(--blue); font-weight:600; }
+.bday-fact a { color:var(--green-deep); }
+.bday-fact-note, .bday-program-soon { color:var(--soft); }
+.bday-program-time { color:var(--green-deep); font-weight:800; }

@@ -865,7 +865,7 @@ async function build() {
                 : html;
         };
 
-        // Taplist, bottles and (when loaded) store pages into outDir, for a locale or a beta theme
+        // Taplist, bottles and (when loaded) store and drinks pages into outDir, for a locale or a beta theme
         const writePages = async (outDir, common) => {
             const { t, base, localize, lang: code } = common;
             const taplistHtml = await render(mainTemplate, {
@@ -896,8 +896,7 @@ async function build() {
                         ...common,
                         venue: VENUES.store,
                         otherVenue: VENUES.garden,
-                        // Beta themes get no check-ins (their common has none)
-                        checkinVenue: common.theme ? null : storeCheckins?.venue || null,
+                        checkinVenue: storeCheckins?.venue || null,
                         sections: storeSections,
                         ldJson: ldJson(storeSections, 'store', t, base, localize),
                         pageType: 'store',
@@ -909,6 +908,55 @@ async function build() {
                 } catch (error) {
                     console.warn(`Store: rendering failed for "${code}" (${error.message}) — skipping`);
                 }
+            }
+
+            if (drinksData) {
+                try {
+                    const drinkSections = mapDrinkSections(drinksData, code, t);
+                    const drinksHtml = await render(drinksTemplate, {
+                        ...common,
+                        sections: drinkSections,
+                        ldJson: ldJson(drinkSections, 'drinks', t, base, localize),
+                        pageType: 'drinks',
+                        pagePath: '/drinks/',
+                        filename: 'src/drinks.ejs',
+                    });
+                    fs.mkdirSync(path.join(outDir, 'drinks'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'drinks', 'index.html'), drinksHtml);
+                } catch (error) {
+                    console.warn(`Drinks: rendering failed for "${code}" (${error.message}) — skipping`);
+                }
+            }
+        };
+
+        // /bday/ page + its .ics into outDir, for a locale or a beta theme (common: hasRecap, isPublic)
+        const writeBirthday = async (outDir, common) => {
+            const { t, base, localize, lang: code } = common;
+            try {
+                const pageUrl = `https://menu.beersheep.rs${base}/bday/`;
+                const bday = localizeBirthday(birthday, code, t);
+                bday.googleCalendarUrl = birthdayGoogleUrl(bday, t, pageUrl);
+                const birthdayHtml = await render(birthdayTemplate, {
+                    ...common,
+                    birthday: bday,
+                    ldJson: ldJson(bday, 'birthday', t, base, localize),
+                    pageType: 'birthday',
+                    pagePath: '/bday/',
+                    filename: 'src/birthday.ejs',
+                });
+                fs.mkdirSync(path.join(outDir, 'bday'), { recursive: true });
+                fs.writeFileSync(path.join(outDir, 'bday', 'index.html'), birthdayHtml);
+                // The page was first built at /birthday/: keep any early link working (not needed for beta themes)
+                if (!common.theme) {
+                    fs.mkdirSync(path.join(outDir, 'birthday'), { recursive: true });
+                    writeRedirect(path.join(outDir, 'birthday', 'index.html'), `${base}/bday/`);
+                }
+                fs.writeFileSync(
+                    path.join(outDir, 'bday', 'beersheep-garden-birthday.ics'),
+                    birthdayIcs(bday, t, pageUrl, buildDate)
+                );
+            } catch (error) {
+                console.warn(`Birthday: rendering failed for "${code}"${common.theme ? ` (beta ${common.theme.slug})` : ''} (${error.message}) — skipping`);
             }
         };
 
@@ -928,23 +976,6 @@ async function build() {
 
             await writePages(outDir, common);
 
-            if (drinksData) {
-                try {
-                    const drinkSections = mapDrinkSections(drinksData, code, t);
-                    const drinksHtml = await render(drinksTemplate, {
-                        ...common,
-                        sections: drinkSections,
-                        ldJson: ldJson(drinkSections, 'drinks', t, base, localize),
-                        pageType: 'drinks',
-                        pagePath: '/drinks/',
-                        filename: 'src/drinks.ejs',
-                    });
-                    fs.mkdirSync(path.join(outDir, 'drinks'), { recursive: true });
-                    fs.writeFileSync(path.join(outDir, 'drinks', 'index.html'), drinksHtml);
-                } catch (error) {
-                    console.warn(`Drinks: rendering failed for "${code}" (${error.message}) — skipping`);
-                }
-            }
             // Before the birthday page: it links to (and on a first visit redirects to) the recap only once it's written
             let recapWritten = false;
             if (birthday && recap) {
@@ -972,33 +1003,8 @@ async function build() {
                 }
             }
             if (birthday) {
-                try {
-                    const pageUrl = `https://menu.beersheep.rs${base}/bday/`;
-                    const bday = localizeBirthday(birthday, code, t);
-                    bday.googleCalendarUrl = birthdayGoogleUrl(bday, t, pageUrl);
-                    const birthdayHtml = await render(birthdayTemplate, {
-                        ...common,
-                        birthday: bday,
-                        hasRecap: recapWritten,
-                        // Not indexed before the campaign starts
-                        isPublic: locale.public && birthday.announced,
-                        ldJson: ldJson(bday, 'birthday', t, base, localize),
-                        pageType: 'birthday',
-                        pagePath: '/bday/',
-                        filename: 'src/birthday.ejs',
-                    });
-                    fs.mkdirSync(path.join(outDir, 'bday'), { recursive: true });
-                    fs.writeFileSync(path.join(outDir, 'bday', 'index.html'), birthdayHtml);
-                    // The page was first built at /birthday/: keep any early link working
-                    fs.mkdirSync(path.join(outDir, 'birthday'), { recursive: true });
-                    writeRedirect(path.join(outDir, 'birthday', 'index.html'), `${base}/bday/`);
-                    fs.writeFileSync(
-                        path.join(outDir, 'bday', 'beersheep-garden-birthday.ics'),
-                        birthdayIcs(bday, t, pageUrl, buildDate)
-                    );
-                } catch (error) {
-                    console.warn(`Birthday: rendering failed for "${code}" (${error.message}) — skipping`);
-                }
+                // Not indexed before the campaign starts
+                await writeBirthday(outDir, { ...common, hasRecap: recapWritten, isPublic: locale.public && birthday.announced });
             }
             // The page used to live at /bottles.html — keep old links and bookmarks working
             writeRedirect(path.join(outDir, 'bottles.html'), `${base}/bottles/`);
@@ -1026,16 +1032,21 @@ async function build() {
                 const base = `/beta/${theme.slug}`;
                 console.log(`Rendering beta theme "${theme.slug}" → ${path.join(distDir, base)}`);
                 fs.mkdirSync(path.join(distDir, base), { recursive: true });
-                await writePages(path.join(distDir, base), {
+                const common = {
                     eagerImages: 3, partials, icon: icons.icon, iconSprite: icons.sprite, t, localize,
                     lang: DEFAULT_LOCALE, base, locales, isPublic: false, buildDate, environment,
                     venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme,
-                });
+                    hasDrinks: !!drinksData, checkinVenue: checkins?.venue || null, keepReferrerJs,
+                    birthday: birthday && !birthday.past ? localizeBirthday(birthday, DEFAULT_LOCALE, t) : null,
+                };
+                await writePages(path.join(distDir, base), common);
+                // No recap link: its cards have fixed poster colours, not themed
+                if (birthday) await writeBirthday(path.join(distDir, base), { ...common, hasRecap: false, isPublic: false });
             }
             fs.writeFileSync(
                 path.join(distDir, 'beta', 'index.html'),
                 await render(betaTemplate, {
-                    themes: BETA_THEMES, hasStore: !!storeSections, buildDate, lang: locale.code,
+                    themes: BETA_THEMES, hasStore: !!storeSections, hasDrinks: !!drinksData, hasBirthday: !!birthday, buildDate, lang: locale.code,
                     filename: 'src/beta.ejs',
                 })
             );
