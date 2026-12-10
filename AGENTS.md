@@ -195,7 +195,8 @@ Offline: `BEER_DATA="$(cat test/fixtures/list.json)" STORE_DATA="$(cat test/fixt
 ## CSS breakpoints
 
 - Desktop: default
-- 769px: larger images (120px), HD gets 200px
+- 1024px: two beer cards a row (below: one, at most 720px wide; two cards between 769 and 1023px left too little room beside a 200px label)
+- 769px: larger images (120px), HD gets 200px (and placeholders, which get the HD size everywhere)
 - 768px: 100px images, HD gets 170px
 - 480px: compact layout (garden tabs tighten so the three stay on one line; drinks list goes to one column)
 - 360px: minimum width
