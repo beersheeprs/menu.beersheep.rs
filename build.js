@@ -64,12 +64,19 @@ function mapSizes(sizes) {
         });
 }
 
+function toNumberOrNull(value) {
+    if (value == null || value === '') return null;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+}
+
 function mapApiBeer(apiBeer) {
     const beer = {
         tap_num: apiBeer.tap_number,
         name: apiBeer.beer_name,
         style: apiBeer.beer_style,
-        rating: apiBeer.beer_rating,
+        // A number, even if the API sends a string; templates call toFixed()
+        rating: toNumberOrNull(apiBeer.beer_rating),
         image_url: apiBeer.beer_image,
         image_hd_url: apiBeer.image_hd_url,
         brewery: apiBeer.brewery,
@@ -618,7 +625,7 @@ function makeLocalize(code) {
     const countries = dictionaries[code].countries || {};
     return {
         country: (name) => (name && countries[name]) || name,
-        description: (beer) => (code !== DEFAULT_LOCALE && beer[`description_${code}`]?.trim()) || beer.description,
+        description: (beer) => (code !== DEFAULT_LOCALE && beer[`description_${code}`]?.trim()) || beer.description?.trim() || '',
     };
 }
 

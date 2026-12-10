@@ -377,6 +377,13 @@ h1 {
   gap: 16px;
 }
 
+/* No description: the label alone, centred, instead of at the left with
+   an empty column beside it. Horizontally only: at the top, like the label
+   of the card beside it */
+.snippet-content.no-desc {
+  justify-content: center;
+}
+
 .snippet-image {
   width: 100px;
   height: 100px;
@@ -392,7 +399,9 @@ h1 {
 
 /* Untappd link must fill the container, or the inline img gets a baseline gap and shifts up */
 .snippet-image a {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
 }
@@ -409,12 +418,22 @@ h1 {
   font-size: 2rem;
 }
 
+.snippet-image.is-placeholder .placeholder {
+  font-size: 4rem;
+}
+
 /* HD labels get a larger container, no frame — many have transparent backgrounds */
 .snippet-image.has-hd {
   width: 200px;
   height: 200px;
   border: none;
   background-color: transparent;
+}
+
+/* No label at all: the HD size too, so the card doesn't look empty; keeps its frame */
+.snippet-image.is-placeholder {
+  width: 200px;
+  height: 200px;
 }
 
 /* Size img to the label's own aspect ratio so the radius hugs the visible image */
@@ -440,10 +459,9 @@ h1 {
 
 .snippet-description {
   color: var(--c-text);
-  margin-bottom: 16px;
+  margin: 0;
   font-size: 0.92rem;
   line-height: 1.5;
-  flex: 1;
 }
 
 .snippet-prices {
@@ -562,8 +580,14 @@ h1 {
 
 /* Tablet and Desktop - Override mobile styles */
 @media (min-width: 769px) {
+  /* Tablets (769–1023px): one card a row, not too wide. Two cards there
+     left about 350–480px each: next to a 200px label the text got squeezed
+     and the cards stacked into tall, narrow columns */
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
     gap: 25px;
   }
 
@@ -600,6 +624,7 @@ h1 {
     padding-right: 0;
   }
 
+  .snippet-subtitle .circle-rating,
   .snippet-subtitle .on-tap-badge,
   .snippet-subtitle .new-badge {
     grid-column: 1 / -1;
@@ -615,7 +640,8 @@ h1 {
     width: 120px;
     height: 120px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 200px;
     height: 200px;
   }
@@ -627,6 +653,23 @@ h1 {
   .size-price {
     gap: 18px;
     flex-wrap: nowrap;
+  }
+}
+
+/* One card a row (769–1023px): section headings as wide as the cards */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .section-header {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Two cards a row from 1024px (the usual tablet / laptop step) */
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    max-width: none;
   }
 }
 
@@ -658,14 +701,14 @@ h1 {
     height: 100px;
     align-self: center;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 170px;
     height: 170px;
     align-self: center;
   }
 
   .snippet-description {
-    margin-bottom: 14px;
     font-size: 0.9rem;
   }
 
@@ -708,7 +751,8 @@ h1 {
   .snippet-image {
     height: 100px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     height: 170px;
   }
 
@@ -742,7 +786,8 @@ h1 {
   .snippet-image {
     height: 100px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     height: 170px;
   }
 
@@ -847,12 +892,12 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 12px;
 }
 
 .circles {
   position: relative;
   display: inline-block;
+  white-space: nowrap;
   font-size: var(--size);
   letter-spacing: var(--gap);
   color: var(--empty);
@@ -873,7 +918,7 @@ h1 {
   content: "○ ○ ○ ○ ○";
 }
 
-.rating-value {
+.circle-rating .value {
   font-weight: 600;
   font-size: 0.95rem;
   color: var(--c-ink);
@@ -1110,6 +1155,7 @@ header {
 
   .grid {
     grid-template-columns: repeat(2, 1fr);
+    max-width: none;
     gap: 3mm;
     margin-bottom: 4mm;
   }
@@ -1175,17 +1221,20 @@ header {
     height: 14mm;
     border-radius: 2px;
   }
-  .snippet-image.has-hd {
+  .snippet-image.has-hd,
+  .snippet-image.is-placeholder {
     width: 22mm;
     height: 22mm;
     border-radius: 2px;
+  }
+  .snippet-image.is-placeholder .placeholder {
+    font-size: 1.5rem;
   }
 
   .snippet-description {
     color: #333;
     font-size: 7pt;
     line-height: 1.25;
-    margin-bottom: 2mm;
   }
 
   .snippet-prices {
@@ -1214,7 +1263,7 @@ header {
     gap: 4px;
   }
 
-  .rating-value {
+  .circle-rating .value {
     color: black;
     font-size: 7.5pt;
   }
@@ -1923,3 +1972,4 @@ header {
     display: none !important;
   }
 }
+
