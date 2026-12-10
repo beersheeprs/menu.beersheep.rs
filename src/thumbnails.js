@@ -48,7 +48,7 @@ async function addThumbnails(beers, distDir) {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     fs.mkdirSync(path.join(distDir, OUT_DIR), { recursive: true });
 
-    const urls = [...new Set(beers.map((b) => b.image_hd_url || b.image_url).filter((u) => typeof u === 'string'))];
+    const urls = [...new Set(beers.map((b) => b.image_hd_url || b.image_url).filter((u) => typeof u === 'string' && u !== ''))];
     const thumbs = new Map();
     let fetched = 0;
     let failed = 0;
