@@ -36,6 +36,7 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
 ## Tech stack
 
 - **Node.js 26** (`.nvmrc`)
+- **Type checking without TypeScript files:** `build.js` and `src/*.js` start with `// @ts-check` and use JSDoc types; the shared shapes (API rows, `Beer`, the `src/data/*.json` files, the birthday plan…) are `@typedef`s in `src/types.js`, used as `import('./src/types').Beer`. `npm run typecheck` (`tsc -p jsconfig.json`: strict, `noEmit`) runs in CI. Nothing is compiled. EJS templates aren't checked. A new function gets `@param`/`@returns`; a change to a data shape goes into `src/types.js`
 - **EJS** templating
 - **html-minifier-terser** for production HTML minification
 - **GitHub Actions** deploys to GitHub Pages on `workflow_dispatch`
@@ -160,12 +161,13 @@ The deploy workflow (`deploy.yml`):
 
 ## CI
 
-`ci.yml` runs on every pull request and push to `main`: `npm test`, then a production build from `test/fixtures/list.json` (`BEER_DATA`) and `test/fixtures/store.json` (`STORE_DATA`), failing if the store or drinks page is skipped or any page is missing. The drinks page is built from the real `src/data/drinks.json` (no fixture). The fixtures are trimmed real API rows covering the template branches (on-tap badge, missing prices, non-alcoholic without ABV, several sizes, a nameless store row); keep them in sync when the API shape changes.
+`ci.yml` runs on every pull request and push to `main`: `npm test`, `npm run typecheck`, then a production build from `test/fixtures/list.json` (`BEER_DATA`) and `test/fixtures/store.json` (`STORE_DATA`), failing if the store or drinks page is skipped or any page is missing. The drinks page is built from the real `src/data/drinks.json` (no fixture). The fixtures are trimmed real API rows covering the template branches (on-tap badge, missing prices, non-alcoholic without ABV, several sizes, a nameless store row); keep them in sync when the API shape changes.
 
 ## Commands
 
 ```bash
 npm test         # Unit tests (node:test, test/*.test.js)
+npm run typecheck # JSDoc type check (tsc, no output files)
 npm run build    # Build dist/
 npm run serve    # Build + serve at localhost:8000
 npm run clean    # Remove dist/

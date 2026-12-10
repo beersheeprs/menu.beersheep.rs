@@ -1,8 +1,10 @@
+// @ts-check
 const solid = require('@fortawesome/free-solid-svg-icons');
 const brands = require('@fortawesome/free-brands-svg-icons');
 
 // The few Font Awesome icons the site uses, inlined as an SVG sprite at build time
 // instead of loading the whole Font Awesome stylesheet and fonts from a CDN.
+/** @type {Record<string, typeof solid.faJar>} */
 const ICONS = {
     beer: solid.faBeerMugEmpty,
     'faucet-drip': solid.faFaucetDrip,
@@ -20,7 +22,7 @@ const ICONS = {
     facebook: brands.faSquareFacebook,
 };
 
-const viewBox = (name) => {
+const viewBox = (/** @type {string} */ name) => {
     const [width, height] = ICONS[name].icon;
     return `0 0 ${width} ${height}`;
 };
@@ -33,7 +35,11 @@ const sprite =
         .join('') +
     '</svg>';
 
-/** Decorative icon referencing the sprite; sized and coloured like text (`.icon` in styles.css). */
+/**
+ * Decorative icon referencing the sprite; sized and coloured like text (`.icon` in styles.css).
+ * @param {string} name
+ * @returns {string}
+ */
 function icon(name) {
     if (!ICONS[name]) throw new Error(`Unknown icon "${name}"`);
     return `<svg class="icon" viewBox="${viewBox(name)}" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;

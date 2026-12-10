@@ -29,6 +29,10 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Type check
+        # JSDoc types of build.js and src/*.js (jsconfig.json); nothing is compiled
+        run: npm run typecheck
+
       - name: Build from fixtures
         run: |
           set -o pipefail  # keep the build's exit code through tee
