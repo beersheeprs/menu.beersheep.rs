@@ -1,7 +1,26 @@
+// @ts-check
+/** @typedef {import('./types').Beer} Beer */
+/** @typedef {import('./types').BeerSection} BeerSection */
+/** @typedef {import('./types').DrinkSection} DrinkSection */
+/** @typedef {import('./types').DrinkItem} DrinkItem */
+/** @typedef {import('./types').LocalizedBirthday} LocalizedBirthday */
+/** @typedef {import('./types').T} T */
+/** @typedef {import('./types').Localize} Localize */
+/** A schema.org node: plain JSON */
+/** @typedef {Record<string, any>} JsonLd */
+
 // Beersheep Beer Store: a shop, not a bar — products in an offer catalog, no menu.
 // Opening hours are intentionally left out.
+/**
+ * @param {BeerSection[]} sections
+ * @param {T} t
+ * @param {string} base
+ * @param {Localize} localize
+ * @returns {JsonLd[]}
+ */
 function storeLdJson(sections, t, base, localize) {
     const pageUrl = `https://menu.beersheep.rs${base}/store/`;
+    /** @type {JsonLd} */
     const store = {
         "@context": "https://schema.org",
         "@type": "LiquorStore",
@@ -39,6 +58,7 @@ function storeLdJson(sections, t, base, localize) {
                 "@type": "OfferCatalog",
                 "name": localize.country(section.name),
                 "itemListElement": section.beers.map(beer => {
+                    /** @type {JsonLd} */
                     const product = {
                         "@type": "Product",
                         "name": beer.name,
@@ -74,9 +94,14 @@ function storeLdJson(sections, t, base, localize) {
  * section serving size (spirits) gets a UnitPriceSpecification for that quantity; anything
  * else (tea, coffee) is a plain per-serving price. Item @ids use the section and position, since
  * names on /sr/ can be Cyrillic and would sanitize to nothing.
+ * @param {DrinkSection[]} sections
+ * @param {T} t
+ * @returns {JsonLd}
  */
 function drinksMenu(sections, t) {
+    /** @type {(item: DrinkItem, idPrefix: string, servingMl: number | null) => JsonLd} */
     const menuItem = (item, idPrefix, servingMl) => {
+        /** @type {JsonLd} */
         const offers = { "@type": "Offer", "priceCurrency": "RSD" };
         const quantified = item.prices.filter((p) => p.volume_ml || servingMl);
         if (quantified.length > 0) {
@@ -84,11 +109,12 @@ function drinksMenu(sections, t) {
                 "@type": "UnitPriceSpecification",
                 "price": price,
                 "priceCurrency": "RSD",
-                "referenceQuantity": { "@type": "QuantitativeValue", "value": (volume_ml || servingMl) / 1000, "unitCode": "LTR" }
+                "referenceQuantity": { "@type": "QuantitativeValue", "value": (volume_ml || servingMl || 0) / 1000, "unitCode": "LTR" }
             }));
         } else if (item.prices.length > 0) {
             offers.price = item.prices[0].price;
         }
+        /** @type {JsonLd} */
         const menuItem = { "@type": "MenuItem", "@id": idPrefix, "name": item.name, "offers": offers };
         if (item.note) menuItem.description = item.note;
         return menuItem;
@@ -100,6 +126,7 @@ function drinksMenu(sections, t) {
         "description": t('ld.drinksMenuDesc'),
         "hasMenuSection": sections.map((section) => {
             const id = `#drinks-${section.name}`;
+            /** @type {JsonLd} */
             const menuSection = { "@type": "MenuSection", "@id": id, "name": section.title };
             if (section.items.length > 0) {
                 menuSection.hasMenuItem = section.items.map((item, i) => menuItem(item, `${id}-${i + 1}`, section.serving_ml));
@@ -117,11 +144,22 @@ function drinksMenu(sections, t) {
     };
 }
 
+/**
+ * The page's JSON-LD blocks. `data` depends on pageType: taps → Beer[], bottles/store → BeerSection[],
+ * drinks → DrinkSection[], birthday → LocalizedBirthday.
+ * @param {any} data
+ * @param {'taps' | 'bottles' | 'store' | 'drinks' | 'birthday'} pageType
+ * @param {T} t
+ * @param {string} base Locale or beta prefix ('' or '/sr')
+ * @param {Localize} localize
+ * @returns {JsonLd[]}
+ */
 module.exports = function (data, pageType, t, base, localize) {
     if (pageType === 'store') return storeLdJson(data, t, base, localize);
 
     const pageUrl = `https://menu.beersheep.rs${base}/`;
 
+    /** @type {JsonLd} */
     const bar = {
         "@context": "https://schema.org",
         "@type": "BarOrPub",
@@ -159,6 +197,11 @@ module.exports = function (data, pageType, t, base, localize) {
         }
     };
 
+    /**
+     * @param {Beer} beer
+     * @param {string} idPrefix
+     * @returns {JsonLd}
+     */
     function makeMenuItem(beer, idPrefix) {
         const props = [];
         if (beer.abv != null) {
@@ -167,6 +210,7 @@ module.exports = function (data, pageType, t, base, localize) {
         if (beer.ibu != null) {
             props.push({ "@type": "PropertyValue", "name": "IBU", "value": String(beer.ibu) });
         }
+        /** @type {JsonLd} */
         const offers = {
             "@type": "Offer",
             "priceCurrency": "RSD"
@@ -191,6 +235,7 @@ module.exports = function (data, pageType, t, base, localize) {
 
     // Garden birthday: an Event at the bar (data: the localized plan from localizeBirthday)
     if (pageType === 'birthday') {
+        /** @type {JsonLd} */
         const event = {
             "@context": "https://schema.org",
             "@type": "Event",
@@ -227,7 +272,7 @@ module.exports = function (data, pageType, t, base, localize) {
                 "@id": "#menu",
                 "name": t('ld.bottleMenuName'),
                 "description": t('ld.bottleMenuDesc'),
-                "hasMenuSection": data.map(section => ({
+                "hasMenuSection": data.map((/** @type {BeerSection} */ section) => ({
                     "@type": "MenuSection",
                     "@id": `#section-${section.name.replace(/[^a-zA-Z0-9]/g, '')}`,
                     "name": section.name,
@@ -248,7 +293,7 @@ module.exports = function (data, pageType, t, base, localize) {
                     "@id": "#draft-beers",
                     "name": t('ld.draftSection'),
                     "description": t('ld.draftSectionDesc'),
-                    "hasMenuItem": data.map(beer => makeMenuItem(beer, 'tap'))
+                    "hasMenuItem": data.map((/** @type {Beer} */ beer) => makeMenuItem(beer, 'tap'))
                 }]
             };
         }
