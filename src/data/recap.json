@@ -1,6 +1,6 @@
 {
     "date": "2026-12-26",
-    "counted": "2026-12-02",
+    "counted": "2026-12-10",
     "oldFriends": [
         {
             "untappd_id": 1561273,
@@ -30,7 +30,7 @@
     "countries": [
         {
             "name": "Serbia",
-            "value": 106
+            "value": 109
         },
         {
             "name": "Belgium",
@@ -78,7 +78,7 @@
     "styles": [
         {
             "name": "IPA",
-            "value": 75
+            "value": 76
         },
         {
             "name": "Sour",
@@ -94,7 +94,7 @@
         },
         {
             "name": "Lager",
-            "value": 12
+            "value": 13
         }
     ],
     "topRated": [
