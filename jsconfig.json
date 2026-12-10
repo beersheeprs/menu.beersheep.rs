@@ -1,0 +1,21 @@
+{
+  // Type-checks the plain JS of the build (JSDoc types, `// @ts-check` files): `npm run typecheck`.
+  // Nothing is compiled: Node runs the .js files as they are.
+  "compilerOptions": {
+    // ES2025: the newest TypeScript 7.0 knows (Node 26 has all of it); es2026 needs TypeScript 7.1
+    "target": "es2025",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "lib": ["es2025"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    // Every catch reads error.message; errors here are always Error objects
+    "useUnknownInCatchVariables": false,
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": ["build.js", "src/**/*.js"]
+}

@@ -1,3 +1,4 @@
+// @ts-check
 const ejs = require('ejs');
 const fs = require('fs');
 const path = require('path');
@@ -5,6 +6,26 @@ const crypto = require('crypto');
 const htmlMinifier = require('html-minifier-terser');
 const { addThumbnails } = require('./src/thumbnails');
 const icons = require('./src/icons');
+
+/** @typedef {import('./src/types').ApiBeer} ApiBeer */
+/** @typedef {import('./src/types').ApiList} ApiList */
+/** @typedef {import('./src/types').ApiStoreList} ApiStoreList */
+/** @typedef {import('./src/types').Beer} Beer */
+/** @typedef {import('./src/types').BeerSection} BeerSection */
+/** @typedef {import('./src/types').Price} Price */
+/** @typedef {import('./src/types').Size} Size */
+/** @typedef {import('./src/types').Checkins} Checkins */
+/** @typedef {import('./src/types').T} T */
+/** @typedef {import('./src/types').Localize} Localize */
+/** @typedef {import('./src/types').DrinksFile} DrinksFile */
+/** @typedef {import('./src/types').DrinkSection} DrinkSection */
+/** @typedef {import('./src/types').DrinkItem} DrinkItem */
+/** @typedef {import('./src/types').BirthdayFile} BirthdayFile */
+/** @typedef {import('./src/types').BirthdayPlan} BirthdayPlan */
+/** @typedef {import('./src/types').LocalizedBirthday} LocalizedBirthday */
+/** @typedef {import('./src/types').Recap} Recap */
+/** @typedef {import('./src/types').Venue} Venue */
+/** @typedef {import('./src/types').BetaTheme} BetaTheme */
 
 // Local .env support (Node built-in); variables already set in the shell win
 if (process.env.NODE_ENV !== 'production' && fs.existsSync('.env')) {
@@ -20,6 +41,8 @@ const ZERO_ABV_NAME = /(?<![\d.,])0[.,]0+\s?%/;
  * True only when the beer is certainly alcohol-free and has no ABV to show:
  * a "Non-Alcoholic" style or a 0.0% name. A known ABV always wins (0 shows as "0.0% ABV").
  * When unsure, false: the card then shows no badge at all.
+ * @param {Pick<Beer, 'abv' | 'style' | 'name'>} beer
+ * @returns {boolean}
  */
 function isNonAlcoholic(beer) {
     if (beer.abv != null) return false;
@@ -29,17 +52,23 @@ function isNonAlcoholic(beer) {
 /**
  * Volume label from the API ("0.33L", "0,5 l", "330ml", "1L") → milliliters, or null.
  * A bare number is liters below 10 (0.5) and milliliters otherwise (330).
+ * @param {unknown} label
+ * @returns {number | null}
  */
 function parseVolumeMl(label) {
     const match = /^\s*(\d+(?:[.,]\d+)?)\s*(ml|cl|l)?\s*$/i.exec(String(label ?? ''));
     if (!match) return null;
     const value = parseFloat(match[1].replace(',', '.'));
     const unit = (match[2] || (value < 10 ? 'l' : 'ml')).toLowerCase();
-    const ml = Math.round(value * { ml: 1, cl: 10, l: 1000 }[unit]);
+    const ml = Math.round(value * /** @type {Record<string, number>} */ ({ ml: 1, cl: 10, l: 1000 })[unit]);
     return ml > 0 ? ml : null;
 }
 
-/** { "0.5L": 550, "0.33L": 470 } → [{ volume_ml: 330, price: 470 }, …]: priced only, small to large */
+/**
+ * { "0.5L": 550, "0.33L": 470 } → [{ volume_ml: 330, price: 470 }, …]: priced only, small to large
+ * @param {ApiBeer['prices']} prices
+ * @returns {Price[]}
+ */
 function mapPrices(prices) {
     if (!prices || typeof prices !== 'object') return [];
     return Object.entries(prices)
@@ -49,29 +78,42 @@ function mapPrices(prices) {
             if (volume_ml == null) console.warn(`Skipping a price with an unreadable volume "${label}"`);
             return { volume_ml, price };
         })
-        .filter((p) => p.volume_ml != null)
+        .filter(/** @returns {p is Price} */ (p) => p.volume_ml != null)
         .sort((a, b) => a.volume_ml - b.volume_ml);
 }
 
-/** Store [{ size: "0.5L", style }] → [{ volume_ml: 500, style }] */
+/**
+ * Store [{ size: "0.5L", style }] → [{ volume_ml: 500, style }]
+ * @param {ApiBeer['sizes']} sizes
+ * @returns {Size[] | undefined}
+ */
 function mapSizes(sizes) {
     if (!Array.isArray(sizes)) return undefined;
     return sizes
         .map((c) => ({ volume_ml: parseVolumeMl(c.size), style: c.style }))
-        .filter((c) => {
+        .filter(/** @returns {c is Size} */ (c) => {
             if (c.volume_ml != null) return true;
             console.warn('Skipping a store size with an unreadable volume');
             return false;
         });
 }
 
+/**
+ * @param {unknown} value
+ * @returns {number | null}
+ */
 function toNumberOrNull(value) {
     if (value == null || value === '') return null;
     const n = Number(value);
     return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * @param {ApiBeer} apiBeer
+ * @returns {Beer}
+ */
 function mapApiBeer(apiBeer) {
+    /** @type {Beer} */
     const beer = {
         tap_num: apiBeer.tap_number,
         name: apiBeer.beer_name,
@@ -93,6 +135,7 @@ function mapApiBeer(apiBeer) {
         untappd_url: apiBeer.untappd_url,
         // Beer Store only: [{ volume_ml, style }] — volumes, since the store lists no prices
         sizes: mapSizes(apiBeer.sizes),
+        non_alcoholic: false,
     };
     beer.non_alcoholic = isNonAlcoholic(beer);
     return beer;
@@ -105,18 +148,29 @@ function mapApiBeer(apiBeer) {
  * month = Untappd's "Monthly" (last 4 weeks).
  * Optional: no data, a 404 or any error → null, and the pages build without check-ins.
  */
+/** @type {Record<'garden' | 'store', { path: string, env: string, log: string }>} */
 const CHECKIN_SOURCES = {
     garden: { path: '/checkins', env: 'CHECKIN_DATA', log: 'Check-ins' },
     store: { path: '/store/checkins', env: 'STORE_CHECKIN_DATA', log: 'Check-ins (store)' },
 };
 
-/** The check-ins JSON when it has a usable venue total, else null (with a warning) */
+/**
+ * The check-ins JSON when it has a usable venue total, else null (with a warning)
+ * @param {any} data
+ * @param {string} [log]
+ * @returns {Checkins | null}
+ */
 function validCheckins(data, log = 'Check-ins') {
     if (Number.isInteger(data?.venue?.total) && data.venue.total > 0) return data;
     console.warn(`${log}: no usable venue total in the data — building without them`);
     return null;
 }
 
+/**
+ * @param {string | undefined} apiOrigin
+ * @param {keyof typeof CHECKIN_SOURCES} [venue]
+ * @returns {Promise<Checkins | null>}
+ */
 async function fetchCheckins(apiOrigin, venue = 'garden') {
     const { path: apiPath, env, log } = CHECKIN_SOURCES[venue];
     try {
@@ -138,6 +192,7 @@ async function fetchCheckins(apiOrigin, venue = 'garden') {
 }
 
 // Venue shown in the footer of each page (structured data: src/ld-json.js)
+/** @satisfies {Record<string, Venue>} */
 const VENUES = {
     garden: {
         name: 'Beersheep Garden',
@@ -159,6 +214,7 @@ const STORE_PUBLIC = process.env.STORE_PUBLIC === 'true';
 
 // Filter chips on the store and bottles pages: first matching group by the style's prefix
 // ("IPA - New England" → ipa); anything else is "other". Labels live in i18n (filter.groups).
+/** @type {[string, RegExp][]} */
 const STYLE_GROUPS = [
     ['ipa', /^IPA\b/i],
     ['paleAle', /^Pale Ale\b/i],
@@ -170,6 +226,10 @@ const STYLE_GROUPS = [
     ['nonAlcoholic', /^Non-Alcoholic\b/i],
 ];
 
+/**
+ * @param {string | null | undefined} style
+ * @returns {string}
+ */
 function styleGroup(style) {
     const match = STYLE_GROUPS.find(([, re]) => re.test(style || ''));
     return match ? match[0] : 'other';
@@ -179,6 +239,8 @@ function styleGroup(style) {
  * Map /store/list ([{ section, beers }]) for the store page. Lenient on purpose:
  * a row without a name is skipped with a warning instead of failing the build,
  * and a missing ABV (0.0% beers are stored as NULL) just hides the ABV badge.
+ * @param {ApiStoreList} apiData
+ * @returns {BeerSection[]}
  */
 function mapStoreSections(apiData) {
     if (!Array.isArray(apiData)) throw new Error('store list is not an array');
@@ -202,7 +264,11 @@ function mapStoreSections(apiData) {
 const NEW_ON_TAP_DAYS = 7;
 const LIVE_TAPS_URL = 'https://menu.beersheep.rs/api/v1/taps.json';
 
-/** Same beer across builds: its Untappd ID, else name + brewery */
+/**
+ * Same beer across builds: its Untappd ID, else name + brewery
+ * @param {Pick<Beer, 'untappd_url' | 'name' | 'brewery'>} beer
+ * @returns {string}
+ */
 function beerKey(beer) {
     const id = /\/(\d+)\/?$/.exec(beer.untappd_url || '')?.[1];
     return id ? `untappd:${id}` : `name:${(beer.name || '').toLowerCase()}|${(beer.brewery || '').toLowerCase()}`;
@@ -211,6 +277,7 @@ function beerKey(beer) {
 /**
  * The taps of the last deploy, from PREVIOUS_TAPS (JSON: CI, local previews) or the live site.
  * null when unavailable (no badges this build, and no beer gets a date it can't be sure of).
+ * @returns {Promise<Beer[] | null>}
  */
 async function fetchPreviousTaps() {
     try {
@@ -221,7 +288,7 @@ async function fetchPreviousTaps() {
         // Past the CDN cache, which may still serve the deploy before the last one
         const res = await fetch(`${LIVE_TAPS_URL}?t=${Date.now()}`, { signal: AbortSignal.timeout(10000) });
         if (!res.ok) throw new Error(`live taps.json returned ${res.status}`);
-        return await res.json();
+        return /** @type {Beer[]} */ (await res.json());
     } catch (error) {
         console.warn(`New on tap: ${error.message} — no "new" badges this build`);
         return null;
@@ -235,6 +302,10 @@ async function fetchPreviousTaps() {
  *  - not on tap before: now
  *  - no usable previous list: null for all. Also when every tap would be new at once, which
  *    is a lost history far more likely than a whole new menu.
+ * @param {Beer[]} taps
+ * @param {Pick<Beer, 'untappd_url' | 'name' | 'brewery' | 'on_tap_since'>[] | null} previous
+ * @param {Date} [now]
+ * @returns {Beer[]}
  */
 function markNewOnTap(taps, previous, now = new Date()) {
     const known = Array.isArray(previous) && previous.length > 0
@@ -254,6 +325,9 @@ function markNewOnTap(taps, previous, now = new Date()) {
 /**
  * Adds <lastmod> to the sitemap entries whose page changed at a known time (url → ISO 8601);
  * the others get none, since a made-up date is worse than none.
+ * @param {string} xml
+ * @param {Record<string, string | null>} dates
+ * @returns {string}
  */
 function sitemapLastmod(xml, dates) {
     return xml.replace(/(<loc>([^<]+)<\/loc>\n)(\s*)/g, (match, loc, url, indent) =>
@@ -261,7 +335,11 @@ function sitemapLastmod(xml, dates) {
     );
 }
 
-/** A response's Last-Modified header as ISO 8601, or null (missing or unreadable). */
+/**
+ * A response's Last-Modified header as ISO 8601, or null (missing or unreadable).
+ * @param {{ headers: { get(name: string): string | null } }} res
+ * @returns {string | null}
+ */
 function lastModifiedIso(res) {
     const header = res.headers.get('last-modified');
     const date = header ? new Date(header) : null;
@@ -273,9 +351,16 @@ function lastModifiedIso(res) {
  * Last-Modified; taps and fridge share the garden feed) and how many beers it has, for
  * monitoring. `store` is null when the store page was skipped; `updated_at` is null when
  * the time is unknown (BEER_DATA/STORE_DATA builds, or an older Worker).
+ * @param {object} args
+ * @param {Date} args.generatedAt
+ * @param {Beer[]} args.taps
+ * @param {BeerSection[]} args.fridgeSections
+ * @param {BeerSection[] | null} args.storeSections
+ * @param {string | null} args.gardenUpdatedAt
+ * @param {string | null} args.storeUpdatedAt
  */
 function buildMeta({ generatedAt, taps, fridgeSections, storeSections, gardenUpdatedAt, storeUpdatedAt }) {
-    const count = (sections) => sections.reduce((n, s) => n + s.beers.length, 0);
+    const count = (/** @type {BeerSection[]} */ sections) => sections.reduce((n, s) => n + s.beers.length, 0);
     return {
         generated_at: generatedAt.toISOString(),
         taps: { updated_at: gardenUpdatedAt, count: taps.length },
@@ -288,6 +373,8 @@ function buildMeta({ generatedAt, taps, fridgeSections, storeSections, gardenUpd
  * Store menu from STORE_DATA (JSON, e.g. test/fixtures/store.json) or the Worker:
  * { sections, updatedAt }, sections null when it can't be loaded (the store page is then
  * skipped).
+ * @param {string | undefined} apiOrigin
+ * @returns {Promise<{ sections: BeerSection[] | null, updatedAt: string | null }>}
  */
 async function fetchStoreSections(apiOrigin) {
     if (process.env.STORE_DATA) {
@@ -307,7 +394,7 @@ async function fetchStoreSections(apiOrigin) {
         console.log(`Fetching from ${apiOrigin}/store/list`);
         const res = await fetch(`${apiOrigin}/store/list`);
         if (!res.ok) throw new Error(`API returned ${res.status}: ${res.statusText}`);
-        return { sections: mapStoreSections(await res.json()), updatedAt: lastModifiedIso(res) };
+        return { sections: mapStoreSections(/** @type {ApiStoreList} */ (await res.json())), updatedAt: lastModifiedIso(res) };
     } catch (error) {
         console.warn(`Store: ${error.message} — skipping the store page`);
         return { sections: null, updatedAt: null };
@@ -325,12 +412,18 @@ const DRINKS_FILE = path.join(__dirname, 'src/data/drinks.json');
  * (drinks.sections.<id>, drinks.groups.<id>); `name_<code>` / `note_<code>` override the English
  * (an empty `note_<code>` means no note in that locale).
  * `serving` ("5cl") is the section's serving size; a price without a volume is per serving.
+ * @param {DrinksFile} data
+ * @param {string} code Locale code
+ * @param {T} t
+ * @returns {DrinkSection[]}
  */
 function mapDrinkSections(data, code, t) {
     if (!data || !Array.isArray(data.sections)) throw new Error('drinks: no sections array');
     // A `<key>_<code>` that is present wins even when empty: `note_sr: ""` hides the note on /sr/
+    /** @type {(obj: Record<string, any>, key: string) => any} */
     const pick = (obj, key) =>
         code !== DEFAULT_LOCALE && obj[`${key}_${code}`] != null ? obj[`${key}_${code}`] : obj[key];
+    /** @type {(items: import('./src/types').DrinksFileItem[] | undefined) => DrinkItem[]} */
     const mapItems = (items) =>
         (items || [])
             .filter((item) => item.name)
@@ -363,15 +456,25 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // The page stays up this long after the party (a thank-you), then it is no longer built
 const BIRTHDAY_PAGE_DAYS_AFTER = 7;
 
-/** "+01:00": the UTC offset of BIRTHDAY_TZ at an instant */
+/**
+ * "+01:00": the UTC offset of BIRTHDAY_TZ at an instant
+ * @param {Date} instant
+ * @returns {string}
+ */
 function tzOffset(instant) {
     const name = new Intl.DateTimeFormat('en-US', { timeZone: BIRTHDAY_TZ, timeZoneName: 'longOffset' })
         .formatToParts(instant)
-        .find((p) => p.type === 'timeZoneName').value; // "GMT+01:00" ("GMT" at +00:00)
+        .find((p) => p.type === 'timeZoneName')?.value ?? 'GMT'; // "GMT+01:00" ("GMT" at +00:00)
     return name === 'GMT' ? '+00:00' : name.slice(3);
 }
 
-/** Wall-clock time in Belgrade ("2026-12-19", "18:00", +days) → { date: Date, iso: "2026-12-19T18:00:00+01:00" } */
+/**
+ * Wall-clock time in Belgrade ("2026-12-19", "18:00", +days) → { date: Date, iso: "2026-12-19T18:00:00+01:00" }
+ * @param {string} day
+ * @param {string} time
+ * @param {number} [addDays]
+ * @returns {{ date: Date, iso: string }}
+ */
 function belgradeTime(day, time, addDays = 0) {
     const [y, m, d] = day.split('-').map(Number);
     const [h, min] = time.split(':').map(Number);
@@ -379,7 +482,7 @@ function belgradeTime(day, time, addDays = 0) {
     const ymd = new Date(wall).toISOString().slice(0, 16);
     // Offset at the wall time read as UTC, then again at the result (DST edges)
     let offset = tzOffset(new Date(wall));
-    const toMs = (o) => wall - (o[0] === '-' ? -1 : 1) * (Number(o.slice(1, 3)) * 60 + Number(o.slice(4, 6))) * 60000;
+    const toMs = (/** @type {string} */ o) => wall - (o[0] === '-' ? -1 : 1) * (Number(o.slice(1, 3)) * 60 + Number(o.slice(4, 6))) * 60000;
     offset = tzOffset(new Date(toMs(offset)));
     return { date: new Date(toMs(offset)), iso: `${ymd}:00${offset}` };
 }
@@ -391,6 +494,9 @@ function belgradeTime(day, time, addDays = 0) {
  *   until: the party's `end` (or 04:00 the next morning) — the banner ends
  *   the page is built until BIRTHDAY_PAGE_DAYS_AFTER days after the party
  * The banner's window is also checked in the browser, since a page can be days old.
+ * @param {BirthdayFile | null | undefined} config
+ * @param {Date} [now]
+ * @returns {BirthdayPlan | null}
  */
 function birthdayPlan(config, now = new Date()) {
     if (!config || config.date == null) return null;
@@ -427,7 +533,9 @@ function birthdayPlan(config, now = new Date()) {
         program: (config.program || []).filter((p) => p && p.text),
         // Who plays: a "Music" card on the page and a line on the banner; music_<code> overrides
         music: config.music || null,
-        musicLocalized: Object.fromEntries(Object.entries(config).filter(([k]) => k.startsWith('music_'))),
+        musicLocalized: /** @type {Record<string, string>} */ (
+            Object.fromEntries(Object.entries(config).filter(([k]) => k.startsWith('music_')))
+        ),
         // "The year in numbers": [{ value: "120+", label, label_<code> }]; entries without both are skipped
         stats: (config.stats || []).filter((s) => s && s.value != null && String(s.value).trim() && s.label),
     };
@@ -438,7 +546,12 @@ function birthdayPlan(config, now = new Date()) {
 const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
 const RECAP_LISTS = ['oldFriends', 'countries', 'breweries', 'styles', 'topRated', 'strongest'];
 
-/** src/data/recap.json → the recap of this birthday, or null when it belongs to another one. Throws on a bad file. */
+/**
+ * src/data/recap.json → the recap of this birthday, or null when it belongs to another one. Throws on a bad file.
+ * @param {any} config
+ * @param {Pick<BirthdayPlan, 'date'> | null} birthday
+ * @returns {Recap | null}
+ */
 function recapPlan(config, birthday) {
     if (!config || !birthday || config.date !== birthday.date) return null;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(config.counted || '')) throw new Error('counted must be "YYYY-MM-DD"');
@@ -446,24 +559,42 @@ function recapPlan(config, birthday) {
         if (!Array.isArray(config[key]) || !config[key].every((x) => x && x.name)) throw new Error(`${key} must be a list of named entries`);
     }
     for (const key of ['countries', 'breweries', 'styles']) {
-        if (!config[key].length || !config[key].every((x) => x.value > 0)) throw new Error(`${key} must have positive values`);
+        if (!config[key].length || !config[key].every((/** @type {{ value: number }} */ x) => x.value > 0)) throw new Error(`${key} must have positive values`);
     }
     return config;
 }
 
-/** Garden beers on the menu now, by Untappd ID: the "old friends" card only lists these */
+/**
+ * Garden beers on the menu now, by Untappd ID: the "old friends" card only lists these
+ * @param {...(Pick<Beer, 'untappd_url'> | Pick<Beer, 'untappd_url'>[])} beers
+ * @returns {Set<number>}
+ */
 function onMenuIds(...beers) {
     return new Set(beers.flat().map((b) => Number(/\/(\d+)\/?$/.exec(b.untappd_url || '')?.[1])).filter(Boolean));
 }
 
-/** Plural form of an i18n key (`<key>.one`, `.few`, `.other`…) for n, falling back to `.other` */
+/**
+ * Plural form of an i18n key (`<key>.one`, `.few`, `.other`…) for n, falling back to `.other`
+ * @param {T} t
+ * @param {string} code
+ * @param {string} key
+ * @param {number} n
+ * @param {Intl.PluralRuleType} [type]
+ * @returns {string}
+ */
 function plural(t, code, key, n, type = 'cardinal') {
     const category = new Intl.PluralRules(code, { type }).select(n);
     const value = t(`${key}.${category}`, { n });
     return value === `${key}.${category}` ? t(`${key}.other`, { n }) : value;
 }
 
-/** The plan as a locale sees it: formatted date, ordinal, program and the {vars} of the i18n strings */
+/**
+ * The plan as a locale sees it: formatted date, ordinal, program and the {vars} of the i18n strings
+ * @param {BirthdayPlan} plan
+ * @param {string} code
+ * @param {T} t
+ * @returns {LocalizedBirthday}
+ */
 function localizeBirthday(plan, code, t) {
     const [y, m, d] = plan.date.split('-').map(Number);
     const date = new Intl.DateTimeFormat(code === 'sr' ? 'sr-Cyrl-RS' : 'en-GB', {
@@ -499,7 +630,12 @@ function localizeBirthday(plan, code, t) {
     };
 }
 
-/** iCalendar text, escaped and folded at 75 bytes (RFC 5545) */
+/**
+ * iCalendar text, escaped and folded at 75 bytes (RFC 5545)
+ * @param {string} name
+ * @param {string} value
+ * @returns {string}
+ */
 function icsLine(name, value) {
     const escaped = String(value).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1');
     let line = `${name}:${escaped}`;
@@ -520,12 +656,16 @@ function icsLine(name, value) {
     return out.join('\r\n');
 }
 
-const icsUtc = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+const icsUtc = (/** @type {string} */ iso) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 
 /**
  * Google Calendar "add event" link: works on Android and inside the Instagram/Facebook/Telegram
  * browsers, where the .ics download often does nothing. Without an `end`, the event lasts 4 hours
  * (Google needs an end).
+ * @param {LocalizedBirthday} bday
+ * @param {T} t
+ * @param {string} pageUrl
+ * @returns {string}
  */
 function birthdayGoogleUrl(bday, t, pageUrl) {
     const end = bday.endIso || new Date(new Date(bday.startIso).getTime() + 4 * 60 * 60 * 1000).toISOString();
@@ -540,7 +680,14 @@ function birthdayGoogleUrl(bday, t, pageUrl) {
     return `https://calendar.google.com/calendar/render?${params}`;
 }
 
-/** "Add to calendar" file for a localized birthday */
+/**
+ * "Add to calendar" file for a localized birthday
+ * @param {LocalizedBirthday} bday
+ * @param {T} t
+ * @param {string} pageUrl
+ * @param {Date} [now]
+ * @returns {string}
+ */
 function birthdayIcs(bday, t, pageUrl, now = new Date()) {
     return [
         'BEGIN:VCALENDAR',
@@ -566,6 +713,7 @@ function birthdayIcs(bday, t, pageUrl, now = new Date()) {
 // Design previews at /beta/<slug>/ (English only): the same pages and data, plus an
 // override stylesheet (src/styles/beta/<slug>.css) and its Google Fonts. Never indexed:
 // noindex meta, Disallow in robots.txt, not in the sitemap, not linked from public pages.
+/** @type {BetaTheme[]} */
 const BETA_THEMES = [
     {
         slug: 'label',
@@ -602,26 +750,40 @@ const LOCALES = [
 ];
 const DEFAULT_LOCALE = 'en';
 
+/** @type {Record<string, any>} */
 const dictionaries = Object.fromEntries(
     LOCALES.map(({ code }) => [code, require(`./src/i18n/${code}.json`)])
 );
 
+/**
+ * @param {any} dict
+ * @param {string} key
+ * @returns {unknown}
+ */
 function lookup(dict, key) {
     return key.split('.').reduce((obj, k) => (obj == null ? undefined : obj[k]), dict);
 }
 
 // Translation helper: dot-path lookup with {var} interpolation,
 // falling back to the default locale and then to the key itself.
+/**
+ * @param {string} code
+ * @returns {T}
+ */
 function makeT(code) {
     return (key, vars = {}) => {
         let value = lookup(dictionaries[code], key);
         if (typeof value !== 'string') value = lookup(dictionaries[DEFAULT_LOCALE], key);
         if (typeof value !== 'string') return key;
-        return value.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? vars[name] : match));
+        return value.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
     };
 }
 
 // Locale-aware view of a beer's data fields: falls back to the original (English) values.
+/**
+ * @param {string} code
+ * @returns {Localize}
+ */
 function makeLocalize(code) {
     const countries = dictionaries[code].countries || {};
     return {
@@ -644,15 +806,12 @@ const minifyOptions = {
 };
 
 /**
- * GitHub Pages has no server-side redirects: write a page at an old URL that
- * forwards to the new one (meta refresh + canonical for crawlers, JS to keep
- * the #section anchor).
- */
-/**
  * Inline JS run just before a redirect to the path `to`: keeps where the visitor came from, which the
  * redirect would otherwise replace with our own page, for the Google tag on `to` (src/partials/gtag.ejs,
  * as page_referrer). Through a chain of redirects the first referrer is passed on; a referrer from
  * this site needs nothing kept. Also tells the Google tag on this page not to count it.
+ * @param {string} to
+ * @returns {string}
  */
 function keepReferrerJs(to) {
     return (
@@ -667,6 +826,9 @@ function keepReferrerJs(to) {
  * the SVG, so the mask is there at the first paint (as a separate file it arrived a frame or two
  * later, and every page flashed without its pattern). Defined once, so the SVG is in the CSS once.
  * Minimal URL encoding (SVG text compresses far better than base64).
+ * @param {string} css
+ * @param {string} svg
+ * @returns {string}
  */
 function inlinePattern(css, svg) {
     const decl = '--sheep-pattern: url("/pattern.svg");';
@@ -693,6 +855,13 @@ function hashedName(name, content) {
     return `${name.slice(0, -ext.length)}.${hash}${ext}`;
 }
 
+/**
+ * GitHub Pages has no server-side redirects: write a page at an old URL that
+ * forwards to the new one (meta refresh + canonical for crawlers, JS to keep
+ * the #section anchor).
+ * @param {string} file
+ * @param {string} target Site path
+ */
 function writeRedirect(file, target) {
     const url = `https://menu.beersheep.rs${target}`;
     fs.writeFileSync(
@@ -704,6 +873,11 @@ function writeRedirect(file, target) {
     );
 }
 
+/**
+ * Throws unless every beer has a name and a number (or no) ABV.
+ * @param {unknown} beers
+ * @returns {asserts beers is Beer[]}
+ */
 function validateBeers(beers) {
     if (!beers || !Array.isArray(beers) || beers.length === 0) {
         throw new Error(
@@ -721,7 +895,13 @@ function validateBeers(beers) {
     }
 }
 
+/**
+ * Bottles & cans: every section of /list but the draft beers, empty ones dropped.
+ * @param {ApiList} apiData
+ * @returns {BeerSection[]}
+ */
 function extractSections(apiData) {
+    /** @type {BeerSection[]} */
     const sections = [];
     for (const [key, value] of Object.entries(apiData)) {
         if (key !== 'Draft Beers' && Array.isArray(value) && value.length > 0) {
@@ -737,12 +917,16 @@ function extractSections(apiData) {
 
 async function build() {
     try {
+        /** @type {Beer[]} */
         let beerData;
+        /** @type {BeerSection[]} */
         let bottleSections = [];
+        /** @type {string | null} */
         let gardenUpdatedAt = null;
 
         if (process.env.BEER_DATA) {
             console.log('Using BEER_DATA env var');
+            /** @type {ApiList} */
             const raw = JSON.parse(process.env.BEER_DATA);
             const draftBeers = raw['Draft Beers'];
             if (!draftBeers || !Array.isArray(draftBeers)) {
@@ -760,7 +944,7 @@ async function build() {
             if (!res.ok) {
                 throw new Error(`API returned ${res.status}: ${res.statusText}`);
             }
-            const apiData = await res.json();
+            const apiData = /** @type {ApiList} */ (await res.json());
             gardenUpdatedAt = lastModifiedIso(res);
             const draftBeers = apiData['Draft Beers'];
             if (!draftBeers || !Array.isArray(draftBeers)) {
@@ -824,7 +1008,7 @@ async function build() {
         fs.writeFileSync(path.join(distDir, stylesHref), css);
 
         await addThumbnails(
-            [beerData, ...bottleSections, ...(storeSections || [])].flatMap((s) => s.beers || s),
+            [beerData, ...[...bottleSections, ...(storeSections || [])].map((s) => s.beers)].flat(),
             distDir
         );
 
@@ -837,7 +1021,9 @@ async function build() {
         const storeTemplate = fs.readFileSync(path.join(__dirname, 'src/store.ejs'), 'utf8');
         const notFoundTemplate = fs.readFileSync(path.join(__dirname, 'src/404.ejs'), 'utf8');
         // Like the store, the drinks page must never break the garden pages: any failure skips it
+        /** @type {string | null} */
         let drinksTemplate = null;
+        /** @type {DrinksFile | null} */
         let drinksData = null;
         try {
             drinksTemplate = fs.readFileSync(path.join(__dirname, 'src/drinks.ejs'), 'utf8');
@@ -846,7 +1032,9 @@ async function build() {
             console.warn(`Drinks: ${error.message} — skipping the drinks page`);
         }
         // Same for the birthday: a bad config skips its page and banner
+        /** @type {string | null} */
         let birthdayTemplate = null;
+        /** @type {BirthdayPlan | null} */
         let birthday = null;
         try {
             // BIRTHDAY_DATA (same JSON) replaces the file: CI and local previews
@@ -859,7 +1047,9 @@ async function build() {
         }
 
         // The recap belongs to the birthday page; a bad file skips only the recap
+        /** @type {string | null} */
         let recapTemplate = null;
+        /** @type {Recap | null} */
         let recap = null;
         try {
             // RECAP_DATA (same JSON) replaces the file: CI
@@ -876,7 +1066,9 @@ async function build() {
             recap = null;
         }
 
+        /** @type {(template: string | null, data: Record<string, any> & { filename: string }) => Promise<string>} */
         const render = async (template, data) => {
+            if (template == null) throw new Error(`no template for ${data.filename}`);
             // EJS reads options (filename: base path for include()) only from the third argument
             const html = ejs.render(template, { stylesHref, ...data }, { filename: data.filename });
             return process.env.NODE_ENV === 'production'
@@ -885,6 +1077,7 @@ async function build() {
         };
 
         // Taplist, bottles and (when loaded) store and drinks pages into outDir, for a locale or a beta theme
+        /** @type {(outDir: string, common: Record<string, any>) => Promise<void>} */
         const writePages = async (outDir, common) => {
             const { t, base, localize, lang: code } = common;
             const taplistHtml = await render(mainTemplate, {
@@ -949,7 +1142,9 @@ async function build() {
         };
 
         // /bday/ page + its .ics into outDir, for a locale or a beta theme (common: hasRecap, isPublic)
+        /** @type {(outDir: string, common: Record<string, any>) => Promise<void>} */
         const writeBirthday = async (outDir, common) => {
+            if (!birthday) return;
             const { t, base, localize, lang: code } = common;
             try {
                 const pageUrl = `https://menu.beersheep.rs${base}/bday/`;
@@ -1045,6 +1240,7 @@ async function build() {
         try {
             const betaTemplate = fs.readFileSync(path.join(__dirname, 'src/beta.ejs'), 'utf8');
             const locale = locales.find((l) => l.code === DEFAULT_LOCALE);
+            if (!locale) throw new Error(`no ${DEFAULT_LOCALE} locale`);
             const t = makeT(DEFAULT_LOCALE);
             const localize = makeLocalize(DEFAULT_LOCALE);
             for (const theme of BETA_THEMES) {
