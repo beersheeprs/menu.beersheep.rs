@@ -91,6 +91,10 @@ jobs:
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }
           done
+          # Pages link the content-hashed stylesheet, and it exists
+          # (the minifier drops the quotes around the href)
+          css=$(grep -oE 'href="?/styles\.[0-9a-f]{8}\.css' dist/index.html | head -1 | sed -E 's/^href="?//')
+          test -n "$css" && test -s "dist$css" || { echo "::error::hashed stylesheet missing (${css:-not linked})"; exit 1; }
           # Untappd check-ins block above the garden and store footers (incl. 404)
           for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html \
                       store/index.html sr/store/index.html; do

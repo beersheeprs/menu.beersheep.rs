@@ -71,7 +71,7 @@ var ogImageAlt = pageType === 'birthday' || pageType === 'recap' || ownOg ? page
 </script>
 <% } %>
 <% if (theme) { %>
-<%# Beta theme: overrides on top of /styles.css (linked by the page before this partial) %>
+<%# Beta theme: overrides on top of the main stylesheet (stylesHref, linked by the page before this partial) %>
 <% if (theme.fonts) { %>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

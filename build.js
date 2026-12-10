@@ -2,6 +2,7 @@
 const ejs = require('ejs');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const htmlMinifier = require('html-minifier-terser');
 const { addThumbnails } = require('./src/thumbnails');
 const icons = require('./src/icons');
@@ -841,6 +842,20 @@ function inlinePattern(css, svg) {
 }
 
 /**
+ * File name with a hash of its content (`styles.css` → `styles.3f9a1c0b.css`). GitHub Pages serves
+ * everything with `max-age=600` and no way to change it, so for up to 10 minutes after a deploy a
+ * browser could pair the new HTML with the old cached stylesheet; a new name per content avoids that.
+ * @param {string} name
+ * @param {string | Buffer} content
+ * @returns {string}
+ */
+function hashedName(name, content) {
+    const hash = crypto.createHash('sha256').update(content).digest('hex').slice(0, 8);
+    const ext = path.extname(name);
+    return `${name.slice(0, -ext.length)}.${hash}${ext}`;
+}
+
+/**
  * GitHub Pages has no server-side redirects: write a page at an old URL that
  * forwards to the new one (meta refresh + canonical for crawlers, JS to keep
  * the #section anchor).
@@ -986,7 +1001,11 @@ async function build() {
             }
         });
         const cssFile = path.join(distDir, 'styles.css');
-        fs.writeFileSync(cssFile, inlinePattern(fs.readFileSync(cssFile, 'utf8'), fs.readFileSync('./src/assets/pattern.svg', 'utf8')));
+        const css = inlinePattern(fs.readFileSync(cssFile, 'utf8'), fs.readFileSync('./src/assets/pattern.svg', 'utf8'));
+        // Pages link the hashed copy (templates: stylesHref); /styles.css stays for pages cached before it
+        const stylesHref = `/${hashedName('styles.css', css)}`;
+        fs.writeFileSync(cssFile, css);
+        fs.writeFileSync(path.join(distDir, stylesHref), css);
 
         await addThumbnails(
             [beerData, ...[...bottleSections, ...(storeSections || [])].map((s) => s.beers)].flat(),
@@ -1051,7 +1070,7 @@ async function build() {
         const render = async (template, data) => {
             if (template == null) throw new Error(`no template for ${data.filename}`);
             // EJS reads options (filename: base path for include()) only from the third argument
-            const html = ejs.render(template, data, { filename: data.filename });
+            const html = ejs.render(template, { stylesHref, ...data }, { filename: data.filename });
             return process.env.NODE_ENV === 'production'
                 ? htmlMinifier.minify(html, minifyOptions)
                 : html;
@@ -1329,6 +1348,7 @@ if (require.main === module) {
 
 module.exports = {
     inlinePattern,
+    hashedName,
     fetchCheckins,
     markNewOnTap,
     NEW_ON_TAP_DAYS,

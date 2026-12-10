@@ -562,3 +562,11 @@ test('inlinePattern puts the SVG into --sheep-pattern as a data: URL, once', () 
     assert.equal(out.match(/data:/g).length, 1);
     assert.throws(() => inlinePattern('.a {}', svg), /no --sheep-pattern/);
 });
+
+test('hashedName puts a content hash before the extension', () => {
+    const { hashedName } = require('../build');
+    const a = hashedName('styles.css', 'body{}');
+    assert.match(a, /^styles\.[0-9a-f]{8}\.css$/);
+    assert.equal(hashedName('styles.css', 'body{}'), a);
+    assert.notEqual(hashedName('styles.css', 'body{color:red}'), a);
+});
