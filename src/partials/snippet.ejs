@@ -38,7 +38,7 @@
             <% if(item.rating) { %>
                 <%# In the header: a fact about the beer, like ABV and style, the same
                     place on every card. role="img": a label on a plain div is ignored, and the dots would be read out %>
-                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(1) %>" role="img" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
+                <div class="circle-rating" style="--rating: <%= item.rating.toFixed(2) %>" role="img" aria-label="<%= t('snippet.rating', { value: item.rating.toFixed(2) }) %>" itemscope itemtype="https://schema.org/AggregateRating">
                     <meta itemprop="ratingValue" content="<%= item.rating.toFixed(2) %>">
                     <meta itemprop="bestRating" content="5">
                     <div class="circles">● ● ● ● ●</div>

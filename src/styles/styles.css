@@ -378,10 +378,10 @@ h1 {
 }
 
 /* No description: the label alone, centred, instead of at the left with
-   an empty column beside it */
+   an empty column beside it. Horizontally only: at the top, like the label
+   of the card beside it */
 .snippet-content.no-desc {
   justify-content: center;
-  align-items: center;
 }
 
 .snippet-image {
@@ -653,6 +653,15 @@ h1 {
   .size-price {
     gap: 18px;
     flex-wrap: nowrap;
+  }
+}
+
+/* One card a row (769–1023px): section headings as wide as the cards */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .section-header {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 
@@ -1217,6 +1226,9 @@ header {
     width: 22mm;
     height: 22mm;
     border-radius: 2px;
+  }
+  .snippet-image.is-placeholder .placeholder {
+    font-size: 1.5rem;
   }
 
   .snippet-description {
