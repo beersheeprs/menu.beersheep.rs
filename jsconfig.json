@@ -2,10 +2,11 @@
   // Type-checks the plain JS of the build (JSDoc types, `// @ts-check` files): `npm run typecheck`.
   // Nothing is compiled: Node runs the .js files as they are.
   "compilerOptions": {
-    "target": "es2024",
+    // ES2025: the newest TypeScript 7.0 knows (Node 26 has all of it); es2026 needs TypeScript 7.1
+    "target": "es2025",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["es2024"],
+    "lib": ["es2025"],
     "types": ["node"],
     "allowJs": true,
     "checkJs": true,
