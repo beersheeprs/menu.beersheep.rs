@@ -37,6 +37,8 @@
                 <div class="links">
                     <a href="/beta/<%= theme.slug %>/">On Tap</a>
                     <a href="/beta/<%= theme.slug %>/bottles/">Bottles &amp; Cans</a>
+                    <% if (hasDrinks) { %><a href="/beta/<%= theme.slug %>/drinks/">Drinks</a><% } %>
+                    <% if (hasBirthday) { %><a href="/beta/<%= theme.slug %>/bday/">Birthday</a> <a href="/beta/<%= theme.slug %>/?bday=preview">Birthday banner</a><% } %>
                     <% if (hasStore) { %><a href="/beta/<%= theme.slug %>/store/">Beer Store</a><% } %>
                 </div>
             </div>
