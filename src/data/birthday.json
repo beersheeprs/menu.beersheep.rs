@@ -3,7 +3,7 @@
     "start": "20:00",
     "end": "01:00",
     "age": 1,
-    "announceDays": 10,
+    "announceDays": 6,
     "music": "Vladimir Dragaš",
     "music_sr": "Владимир Драгаш",
     "stats": [
