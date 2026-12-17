@@ -1,21 +1,20 @@
 {
     "date": "2026-12-26",
-    "start": "20:00",
+    "start": "18:00",
     "end": "01:00",
     "age": 1,
-    "announceDays": 6,
-    "music": "Vladimir Dragaš",
-    "music_sr": "Владимир Драгаш",
+    "announceDays": 8,
+    "music": null,
     "stats": [
         {
             "key": "beers",
-            "value": "250+",
+            "value": "260+",
             "label": "different beers",
             "label_sr": "различитих пива"
         },
         {
             "key": "breweries",
-            "value": "61",
+            "value": "62",
             "label": "breweries",
             "label_sr": "пивара"
         },
@@ -27,7 +26,7 @@
         },
         {
             "key": "styles",
-            "value": "81",
+            "value": "84",
             "label": "beer styles",
             "label_sr": "пивских стилова"
         }

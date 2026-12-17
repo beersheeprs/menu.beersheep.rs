@@ -35,7 +35,6 @@ var cards = [
             <p class="recap-eyebrow"><%= t('recap.cover.eyebrow') %></p>
             <h1 class="recap-title"><%= t('recap.cover.title') %></h1>
             <p class="recap-text"><%= t('recap.cover.text', birthday.vars) %></p>
-            <p class="recap-note recap-ui"><%= t('recap.cover.hint') %></p>
         </section>
 
         <% if (birthday.stats.length) { %>
@@ -88,7 +87,7 @@ var cards = [
             <% } %>
             <% if (!birthday.past) { %><p class="recap-text"><%= t('recap.thanks.party', birthday.vars) %></p><% } %>
             <a class="recap-cta" href="<%= base %>/bday/"><%= t('recap.thanks.link') %></a>
-            <p class="recap-note"><%= t('recap.thanks.counted', { counted: counted }) %></p>
+            <p class="recap-note recap-counted"><%= t('recap.thanks.counted', { counted: counted }) %></p>
         </section>
 
         <div class="recap-ui">

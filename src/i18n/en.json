@@ -65,8 +65,7 @@
         "cover": {
             "eyebrow": "Beersheep Garden",
             "title": "Our year in beer",
-            "text": "We're turning {age}. Here's what we poured, opened and tasted together.",
-            "hint": "Tap to continue"
+            "text": "We're turning {age}. Here's what we poured, opened and tasted together."
         },
         "numbers": {
             "title": "The year in numbers"
@@ -111,7 +110,7 @@
         "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden in Vračar, Belgrade. You're invited!",
         "h1": "Beersheep Garden turns {age}!",
         "eyebrow": "Birthday party · You're invited",
-        "lead": "It's our {ordinal} birthday, and we'd love to celebrate it with you: great beer, good company and music all night.",
+        "lead": "It's our {ordinal} birthday, and we'd love to celebrate it with you: great beer, good company and good music.",
         "banner": "Beersheep Garden turns {age}!",
         "bannerWhen": "{date}, from {start}",
         "bannerLink": "You're invited",
@@ -125,7 +124,7 @@
         "musicBy": "Music by {music}",
         "stats": "The year in numbers",
         "program": "Program",
-        "programSoon": "The full program is coming soon — follow us on Instagram and Telegram.",
+        "programSoon": "The full program is coming soon.",
         "addToGoogle": "Google Calendar",
         "addToIcs": "Apple / Outlook",
         "seeTaps": "See what's on tap",
