@@ -99,12 +99,21 @@
             <div class="bday-actions">
                 <%# Google link for Android and in-app browsers; the .ics for Apple/Outlook. No `download`
                     attribute: iOS Safari would save the file to Files instead of offering "Add to Calendar". %>
-                <a class="bday-button" href="<%= birthday.googleCalendarUrl %>" target="_blank" rel="noopener noreferrer"><%- icon('calendar-plus') %> <%= t('birthday.addToGoogle') %></a>
-                <a class="bday-button" href="<%= base %>/bday/beersheep-garden-birthday.ics"><%- icon('calendar-plus') %> <%= t('birthday.addToIcs') %></a>
+                <a class="bday-button" data-calendar="google" href="<%= birthday.googleCalendarUrl %>" target="_blank" rel="noopener noreferrer"><%- icon('calendar-plus') %> <%= t('birthday.addToGoogle') %></a>
+                <a class="bday-button" data-calendar="ics" href="<%= base %>/bday/beersheep-garden-birthday.ics"><%- icon('calendar-plus') %> <%= t('birthday.addToIcs') %></a>
                 <a class="bday-button bday-button-ghost" href="<%= base %>/"><%- icon('beer') %> <%= t('birthday.seeTaps') %></a>
             </div>
         </main>
         <%- include('partials/birthday-script') %>
+        <script>
+            // Calendar taps as a GA event (add_to_calendar, method google | ics); no-op without the Google tag
+            // (local builds, beta). Beacon: the .ics opens in this tab and would cut a normal request short.
+            document.querySelectorAll('[data-calendar]').forEach(function (a) {
+                a.addEventListener('click', function () {
+                    if (typeof gtag === 'function') gtag('event', 'add_to_calendar', { method: a.dataset.calendar, transport_type: 'beacon' });
+                });
+            });
+        </script>
     </div>
     <%- include('partials/footer') %>
     <div style="display: none;"><%= buildDate.toUTCString() %></div>
