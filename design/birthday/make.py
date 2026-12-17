@@ -32,8 +32,8 @@ TEXT = {
         'years': 'YEAR',
         'headline': 'Birthday Party',
         'invited': "You're invited!",
-        'when': 'SATURDAY · 26 DECEMBER · 20:00',
-        'music': 'Music by Vladimir Dragaš',
+        'when': 'SATURDAY · 26 DECEMBER',
+        'hours': 'From 18:00 to 01:00',
         'where': 'Kneginje Zorke 3, Vračar',
     },
     'sr': {
@@ -41,8 +41,8 @@ TEXT = {
         'years': 'ГОДИНА',
         'headline': 'Рођенданска журка',
         'invited': 'Позвани сте!',
-        'when': 'СУБОТА · 26. ДЕЦЕМБАР · 20:00',
-        'music': 'Музика: Владимир Драгаш',
+        'when': 'СУБОТА · 26. ДЕЦЕМБАР',
+        'hours': 'Од 18:00 до 01:00',
         'where': 'Кнегиње Зорке 3, Врачар',
     },
 }
@@ -143,7 +143,7 @@ def post(t, w=1080, h=1350):
         text(cx, 970, t['headline'], 82, HEAD, 'bold', CREAM),
         text(cx, 1035, t['invited'], 40, BODY, 'bold', GREEN),
         text(cx, 1145, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
-        text(cx, 1197, t['music'], 32, BODY, 'normal', BEIGE),
+        text(cx, 1197, t['hours'], 32, BODY, 'normal', BEIGE),
         text(cx, 1244, t['where'], 30, BODY, 'normal', BEIGE),
     ]
     return svg(w, h, ''.join(parts))
@@ -162,7 +162,7 @@ def story(t, w=1080, h=1920):
         text(cx, 1130, t['headline'], 82, HEAD, 'bold', CREAM),
         text(cx, 1195, t['invited'], 40, BODY, 'bold', GREEN),
         text(cx, 1275, t['when'], 34, BODY, 'bold', CREAM, spacing=2),
-        text(cx, 1325, t['music'], 32, BODY, 'normal', BEIGE),
+        text(cx, 1325, t['hours'], 32, BODY, 'normal', BEIGE),
         text(cx, 1372, t['where'], 32, BODY, 'normal', BEIGE),
     ]
     return svg(w, h, ''.join(parts))
@@ -179,7 +179,7 @@ def og(t, w=1200, h=630):
         text(x, 368, t['garden'], 24, BODY, 'bold', GREEN, 'start', spacing=9),
         text(x, 443, t['headline'], 54, HEAD, 'bold', CREAM, 'start'),
         text(x, 500, t['when'], 26, BODY, 'bold', CREAM, 'start', spacing=1.5),
-        text(x, 542, t['music'], 25, BODY, 'normal', BEIGE, 'start'),
+        text(x, 542, t['hours'], 25, BODY, 'normal', BEIGE, 'start'),
         text(x, 580, t['where'], 23, BODY, 'normal', BEIGE, 'start'),
     ]
     return svg(w, h, ''.join(parts))
