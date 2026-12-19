@@ -570,3 +570,22 @@ test('hashedName puts a content hash before the extension', () => {
     assert.equal(hashedName('styles.css', 'body{}'), a);
     assert.notEqual(hashedName('styles.css', 'body{color:red}'), a);
 });
+
+test('hashOgImages copies link previews to hashed names and keeps the plain ones', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const { hashOgImages } = require('../build');
+    const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'og-'));
+    try {
+        for (const name of ['birthday-og.png', 'og-store-sr.png', 'logo.png']) fs.writeFileSync(path.join(dir, name), name);
+        const ogHref = hashOgImages(dir);
+        assert.match(ogHref('birthday-og.png'), /^\/birthday-og\.[0-9a-f]{8}\.png$/);
+        assert.match(ogHref('og-store-sr.png'), /^\/og-store-sr\.[0-9a-f]{8}\.png$/);
+        assert.equal(fs.readFileSync(path.join(dir, ogHref('birthday-og.png')), 'utf8'), 'birthday-og.png');
+        assert.ok(fs.existsSync(path.join(dir, 'birthday-og.png')));
+        assert.equal(ogHref('logo.png'), '/logo.png');
+        assert.equal(fs.readdirSync(dir).length, 5);
+    } finally {
+        fs.rmSync(dir, { recursive: true });
+    }
+});

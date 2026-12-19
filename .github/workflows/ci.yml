@@ -95,6 +95,11 @@ jobs:
           # (the minifier drops the quotes around the href)
           css=$(grep -oE 'href="?/styles\.[0-9a-f]{8}\.css' dist/index.html | head -1 | sed -E 's/^href="?//')
           test -n "$css" && test -s "dist$css" || { echo "::error::hashed stylesheet missing (${css:-not linked})"; exit 1; }
+          # Link previews have content-hashed names too, and they exist
+          for page in index.html store/index.html drinks/index.html bday/index.html sr/bday/index.html; do
+            og=$(grep -oE 'menu\.beersheep\.rs/[a-z-]+\.[0-9a-f]{8}\.png' "dist/$page" | head -1 | sed 's|^[^/]*||')
+            test -n "$og" && test -s "dist$og" || { echo "::error::hashed link preview missing in dist/$page (${og:-not linked})"; exit 1; }
+          done
           # Untappd check-ins block above the garden and store footers (incl. 404)
           for page in index.html bottles/index.html drinks/index.html 404.html sr/index.html \
                       store/index.html sr/store/index.html; do
