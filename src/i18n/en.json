@@ -4,11 +4,11 @@
         "ogLocale": "en_US",
         "langName": "EN",
         "siteName": "Beersheep Garden Taplist",
-        "keywords": "beersheep, beer garden, craft beer, Belgrade"
+        "keywords": "beersheep, beer bar, craft beer, Belgrade"
     },
     "taps": {
         "title": "Beersheep Garden - Craft Beer on Tap in Vračar, Belgrade",
-        "desc": "What's on tap now at Beersheep Garden, a craft beer garden at Kneginje Zorke 3 in Vračar, Belgrade: styles, ABV, prices and Untappd ratings.",
+        "desc": "What's on tap now at Beersheep Garden, a craft beer bar at Kneginje Zorke 3 in Vračar, Belgrade: styles, ABV, prices and Untappd ratings.",
         "h1": "Beersheep Garden Taplist",
         "empty": "No beers available at the moment. Please check back later!"
     },
@@ -107,7 +107,7 @@
     },
     "birthday": {
         "title": "Beersheep Garden's {ordinal} Birthday Party",
-        "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and a party in the garden in Vračar, Belgrade. You're invited!",
+        "desc": "Beersheep Garden turns {age} on {date}: craft beer, good company and good music in Vračar, Belgrade. You're invited!",
         "h1": "Beersheep Garden turns {age}!",
         "eyebrow": "Birthday party · You're invited",
         "lead": "It's our {ordinal} birthday, and we'd love to celebrate it with you: great beer, good company and good music.",
