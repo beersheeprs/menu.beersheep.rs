@@ -1,10 +1,11 @@
 {
-    "date": "2026-12-26",
+    "date": "2026-12-25",
     "start": "18:00",
     "end": "01:00",
     "age": 1,
     "announceDays": 6,
-    "music": null,
+    "music": "Vladimir Dragaš",
+    "music_sr": "Владимир Драгаш",
     "stats": [
         {
             "key": "beers",

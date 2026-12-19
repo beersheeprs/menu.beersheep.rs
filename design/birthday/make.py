@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Birthday campaign pictures (1st birthday, 26 Dec 2026) as SVG compositions for VectorCraft.
+"""Birthday campaign pictures (1st birthday, 25 Dec 2026) as SVG compositions for VectorCraft.
 
 Writes <format>-<lang>.svg next to this file; open each in VectorCraft, check, save the
 .vectorcraft and export the PNG there. The logo paths come from beersheep-logo.svg (the
@@ -32,8 +32,8 @@ TEXT = {
         'years': 'YEAR',
         'headline': 'Birthday Party',
         'invited': "You're invited!",
-        'when': 'SATURDAY · 26 DECEMBER',
-        'hours': 'From 18:00 to 01:00',
+        'when': 'FRIDAY · 25 DECEMBER',
+        'hours': '18:00–01:00 · Music by Vladimir Dragaš',
         'where': 'Kneginje Zorke 3, Vračar',
     },
     'sr': {
@@ -41,8 +41,8 @@ TEXT = {
         'years': 'ГОДИНА',
         'headline': 'Рођенданска журка',
         'invited': 'Позвани сте!',
-        'when': 'СУБОТА · 26. ДЕЦЕМБАР',
-        'hours': 'Од 18:00 до 01:00',
+        'when': 'ПЕТАК · 25. ДЕЦЕМБАР',
+        'hours': '18:00–01:00 · Музика: Владимир Драгаш',
         'where': 'Кнегиње Зорке 3, Врачар',
     },
 }
