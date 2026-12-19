@@ -152,9 +152,10 @@ function drinksMenu(sections, t) {
  * @param {T} t
  * @param {string} base Locale or beta prefix ('' or '/sr')
  * @param {Localize} localize
+ * @param {(name: string) => string} [ogHref] Site path of a link preview (content-hashed in the build)
  * @returns {JsonLd[]}
  */
-module.exports = function (data, pageType, t, base, localize) {
+module.exports = function (data, pageType, t, base, localize, ogHref = (name) => `/${name}`) {
     if (pageType === 'store') return storeLdJson(data, t, base, localize);
 
     const pageUrl = `https://menu.beersheep.rs${base}/`;
@@ -242,7 +243,7 @@ module.exports = function (data, pageType, t, base, localize) {
             "name": t('birthday.calendarTitle', data.vars),
             "description": t('birthday.desc', data.vars),
             "url": `https://menu.beersheep.rs${base}/bday/`,
-            "image": [`https://menu.beersheep.rs/birthday-og${base === '/sr' ? '-sr' : ''}.png`],
+            "image": [`https://menu.beersheep.rs${ogHref(`birthday-og${base === '/sr' ? '-sr' : ''}.png`)}`],
             "startDate": data.startIso,
             "eventStatus": "https://schema.org/EventScheduled",
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",

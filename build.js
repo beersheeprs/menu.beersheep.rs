@@ -856,6 +856,24 @@ function hashedName(name, content) {
 }
 
 /**
+ * Copy the link previews (og-*.png, birthday-og*.png) to content-hashed names: Telegram, Facebook
+ * etc. cache a picture by its URL, so a changed one needs a new URL. The plain names stay for
+ * previews and pages cached before.
+ * @param {string} dir
+ * @returns {(name: string) => string} Site path of a link preview by its plain file name
+ */
+function hashOgImages(dir) {
+    /** @type {Map<string, string>} */
+    const hrefs = new Map();
+    for (const name of fs.readdirSync(dir).filter((f) => /^(birthday-og|og-[a-z]+)(-sr)?\.png$/.test(f))) {
+        const hashed = hashedName(name, fs.readFileSync(path.join(dir, name)));
+        fs.copyFileSync(path.join(dir, name), path.join(dir, hashed));
+        hrefs.set(name, `/${hashed}`);
+    }
+    return (name) => hrefs.get(name) || `/${name}`;
+}
+
+/**
  * GitHub Pages has no server-side redirects: write a page at an old URL that
  * forwards to the new one (meta refresh + canonical for crawlers, JS to keep
  * the #section anchor).
@@ -1006,6 +1024,7 @@ async function build() {
         const stylesHref = `/${hashedName('styles.css', css)}`;
         fs.writeFileSync(cssFile, css);
         fs.writeFileSync(path.join(distDir, stylesHref), css);
+        const ogHref = hashOgImages(distDir);
 
         await addThumbnails(
             [beerData, ...[...bottleSections, ...(storeSections || [])].map((s) => s.beers)].flat(),
@@ -1070,7 +1089,7 @@ async function build() {
         const render = async (template, data) => {
             if (template == null) throw new Error(`no template for ${data.filename}`);
             // EJS reads options (filename: base path for include()) only from the third argument
-            const html = ejs.render(template, { stylesHref, ...data }, { filename: data.filename });
+            const html = ejs.render(template, { stylesHref, ogHref, ...data }, { filename: data.filename });
             return process.env.NODE_ENV === 'production'
                 ? htmlMinifier.minify(html, minifyOptions)
                 : html;
@@ -1153,7 +1172,7 @@ async function build() {
                 const birthdayHtml = await render(birthdayTemplate, {
                     ...common,
                     birthday: bday,
-                    ldJson: ldJson(bday, 'birthday', t, base, localize),
+                    ldJson: ldJson(bday, 'birthday', t, base, localize, ogHref),
                     pageType: 'birthday',
                     pagePath: '/bday/',
                     filename: 'src/birthday.ejs',
@@ -1349,6 +1368,7 @@ if (require.main === module) {
 module.exports = {
     inlinePattern,
     hashedName,
+    hashOgImages,
     fetchCheckins,
     markNewOnTap,
     NEW_ON_TAP_DAYS,

@@ -8,11 +8,12 @@ var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars
 var pageUrl = origin + base + pagePath;
 var metaKey = pageType === 'store' ? 'store' : 'meta';
 // Own link previews, per locale (exported from VectorCraft): the birthday pages (design/birthday/og-<lang>.png)
-// and the store and drinks pages (design/og/og-<page>-<lang>.png); the rest share the logo picture
+// and the store and drinks pages (design/og/og-<page>-<lang>.png); the rest share the logo picture.
+// ogHref: the content-hashed name, so messengers that cache pictures by URL fetch a changed one
 var sr = lang === 'sr' ? '-sr' : '';
 var ownOg = pageType === 'store' || pageType === 'drinks';
-var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + '/birthday-og' + sr + '.png'
-    : ownOg ? origin + '/og-' + pageType + sr + '.png' : origin + '/og-image.png';
+var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + ogHref('birthday-og' + sr + '.png')
+    : ownOg ? origin + ogHref('og-' + pageType + sr + '.png') : origin + ogHref('og-image.png');
 var ogImageAlt = pageType === 'birthday' || pageType === 'recap' || ownOg ? pageTitle : 'Beersheep Garden logo';
 %>
 <meta name="keywords" content="<%= t(metaKey + '.keywords') %>" />
