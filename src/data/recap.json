@@ -1,6 +1,6 @@
 {
     "date": "2026-12-25",
-    "counted": "2026-12-19",
+    "counted": "2026-12-23",
     "oldFriends": [
         {
             "untappd_id": 1561273,
@@ -30,7 +30,7 @@
     "countries": [
         {
             "name": "Serbia",
-            "value": 112
+            "value": 114
         },
         {
             "name": "Belgium",
@@ -60,7 +60,7 @@
         },
         {
             "name": "MEHANIKA",
-            "value": 12
+            "value": 13
         },
         {
             "name": "Sierra Nevada Brewing Co.",
@@ -90,7 +90,7 @@
         },
         {
             "name": "Pale Ale",
-            "value": 18
+            "value": 19
         },
         {
             "name": "Lager",
