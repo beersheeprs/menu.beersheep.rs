@@ -1,6 +1,6 @@
 {
     "date": "2026-12-25",
-    "counted": "2026-12-23",
+    "counted": "2026-12-25",
     "oldFriends": [
         {
             "untappd_id": 1561273,
@@ -42,11 +42,11 @@
         },
         {
             "name": "Sweden",
-            "value": 22
+            "value": 23
         },
         {
             "name": "United Kingdom",
-            "value": 19
+            "value": 20
         }
     ],
     "breweries": [
@@ -56,11 +56,15 @@
         },
         {
             "name": "Omnipollo",
-            "value": 19
+            "value": 20
         },
         {
             "name": "MEHANIKA",
             "value": 13
+        },
+        {
+            "name": "Vault City Brewing",
+            "value": 12
         },
         {
             "name": "Sierra Nevada Brewing Co.",
@@ -69,24 +73,20 @@
         {
             "name": "Ravangrad Pivara",
             "value": 11
-        },
-        {
-            "name": "Vault City Brewing",
-            "value": 11
         }
     ],
     "styles": [
         {
             "name": "IPA",
-            "value": 76
+            "value": 77
         },
         {
             "name": "Sour",
-            "value": 44
+            "value": 45
         },
         {
             "name": "Stout",
-            "value": 27
+            "value": 28
         },
         {
             "name": "Pale Ale",
