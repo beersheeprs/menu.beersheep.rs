@@ -21,7 +21,10 @@
         <% if (typeof otherVenue !== 'undefined' && otherVenue) { %>
         <p class="footer-venue"><%= t('footer.alsoVisit') %> <a href="<%= base %><%= otherVenue.path %>"><%= otherVenue.name %></a> · <%= t(otherVenue.addressKey) %></p>
         <% } %>
-        <% if (typeof hasNumbers !== 'undefined' && hasNumbers && pageType !== 'store' && pageType !== 'numbers') { %>
+        <%# "In numbers" page of the footer's own venue %>
+        <% if (pageType === 'store' && typeof hasStoreNumbers !== 'undefined' && hasStoreNumbers) { %>
+        <p class="footer-venue"><a href="<%= base %>/store/numbers/"><%= t('storeNumbers.link') %></a></p>
+        <% } else if (['store', 'numbers', 'storeNumbers'].indexOf(pageType) < 0 && typeof hasNumbers !== 'undefined' && hasNumbers) { %>
         <p class="footer-venue"><a href="<%= base %>/numbers/"><%= t('numbers.link') %></a></p>
         <% } %>
         <p><%- icon('beer') %> <%= t('footer.responsibly') %> <%- icon('beer') %></p>

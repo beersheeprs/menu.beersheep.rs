@@ -1453,6 +1453,7 @@ header {
 /* "Garden in numbers" (/numbers/); the tiles are the birthday page's .bday-stats-list */
 .numbers-page { max-width: 960px; margin: 0 auto; }
 .numbers-lead { margin: 8px 0 20px; text-align: center; font-size: 1.1rem; color: var(--c-text); }
+.numbers-lead a { color: var(--c-accent); font-weight: 600; }
 .numbers-page .bday-stat-value { color: var(--c-accent); }
 .numbers-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 40px; }
 .numbers-note { margin-bottom: 14px; font-size: 0.95rem; font-weight: 400; color: var(--c-muted); }

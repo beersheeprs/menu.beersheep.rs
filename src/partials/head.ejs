@@ -1,19 +1,19 @@
 <%
 var origin = 'https://menu.beersheep.rs';
-var pageKey = ['bottles', 'store', 'drinks', 'numbers', 'birthday', 'recap'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
+var pageKey = ['bottles', 'store', 'drinks', 'numbers', 'storeNumbers', 'birthday', 'recap'].indexOf(pageType) >= 0 ? pageType : pageType === '404' ? 'notFound' : 'taps';
 // {age}, {ordinal}, {date}… for the birthday strings (ignored by the others)
 var tVars = typeof birthday !== 'undefined' && birthday ? birthday.vars : {};
 var pageTitle = t(pageKey + '.title', tVars);
 var pageDesc = t(pageKey === 'notFound' ? 'taps.desc' : pageKey + '.desc', tVars);
 var pageUrl = origin + base + pagePath;
-var metaKey = pageType === 'store' ? 'store' : 'meta';
+var metaKey = pageType === 'store' || pageType === 'storeNumbers' ? 'store' : 'meta';
 // Own link previews, per locale (exported from VectorCraft): the birthday pages (design/birthday/og-<lang>.png)
 // and the store, drinks and numbers pages (design/og/og-<page>-<lang>.png); the rest share the logo picture.
 // ogHref: the content-hashed name, so messengers that cache pictures by URL fetch a changed one
 var sr = lang === 'sr' ? '-sr' : '';
-var ownOg = pageType === 'store' || pageType === 'drinks' || pageType === 'numbers';
+var ownOg = pageType === 'store' || pageType === 'drinks' || pageType === 'numbers' || pageType === 'storeNumbers';
 var ogImage = pageType === 'birthday' || pageType === 'recap' ? origin + ogHref('birthday-og' + sr + '.png')
-    : ownOg ? origin + ogHref('og-' + pageType + sr + '.png') : origin + ogHref('og-image.png');
+    : ownOg ? origin + ogHref('og-' + pageType.toLowerCase() + sr + '.png') : origin + ogHref('og-image.png');
 var ogImageAlt = pageType === 'birthday' || pageType === 'recap' || ownOg ? pageTitle : 'Beersheep Garden logo';
 %>
 <meta name="keywords" content="<%= t(metaKey + '.keywords') %>" />

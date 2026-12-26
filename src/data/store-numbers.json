@@ -1,0 +1,113 @@
+{
+    "counted": "2026-12-25",
+    "stats": [
+        {
+            "key": "beers",
+            "value": "270+",
+            "label": "different beers",
+            "label_sr": "различитих пива"
+        },
+        {
+            "key": "breweries",
+            "value": "68",
+            "label": "breweries",
+            "label_sr": "пивара"
+        },
+        {
+            "key": "countries",
+            "value": "19",
+            "label": "countries",
+            "label_sr": "земаља"
+        },
+        {
+            "key": "styles",
+            "value": "76",
+            "label": "beer styles",
+            "label_sr": "пивских стилова"
+        }
+    ],
+    "countries": [
+        {
+            "name": "Serbia",
+            "value": 81
+        },
+        {
+            "name": "Belgium",
+            "value": 38
+        },
+        {
+            "name": "Germany",
+            "value": 26
+        },
+        {
+            "name": "Estonia",
+            "value": 24
+        },
+        {
+            "name": "USA",
+            "value": 23
+        }
+    ],
+    "breweries": [
+        {
+            "name": "Dogma Brewery",
+            "value": 33
+        },
+        {
+            "name": "Põhjala",
+            "value": 21
+        },
+        {
+            "name": "Omnipollo",
+            "value": 15
+        },
+        {
+            "name": "FUERST WIACEK Berlin",
+            "value": 13
+        },
+        {
+            "name": "Ārpus Brewing Co.",
+            "value": 12
+        }
+    ],
+    "styles": [
+        {
+            "name": "IPA",
+            "value": 74
+        },
+        {
+            "name": "Sour",
+            "value": 63
+        },
+        {
+            "name": "Stout",
+            "value": 36
+        },
+        {
+            "name": "Pale Ale",
+            "value": 17
+        },
+        {
+            "name": "Lambic",
+            "value": 11
+        }
+    ],
+    "topRated": [
+        {
+            "untappd_id": 6455418,
+            "name": "Bourbon County Brand Reserve Stout (2025)",
+            "brewery": "Goose Island Beer Co.",
+            "image_hd_url": "https://labels.untappd.com/6455418",
+            "value": 4.5
+        }
+    ],
+    "strongest": [
+        {
+            "untappd_id": 6055366,
+            "name": "Barrel Aged Banana Cookie Kooks",
+            "brewery": "Omnipollo",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-6055366_1092a_hd.jpeg",
+            "value": 15.4
+        }
+    ]
+}

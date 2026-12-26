@@ -360,10 +360,11 @@ test('recapPlan: only for its own birthday, rejects a bad file', () => {
     assert.throws(() => recapPlan({ ...recap, counted: null }, { date: recap.date }));
 });
 
-test('checkNumbers accepts src/data/numbers.json, rejects a bad file', () => {
+test('checkNumbers accepts the numbers files, rejects a bad one', () => {
     const { checkNumbers } = require('../build');
     const numbers = require('../src/data/numbers.json');
     assert.equal(checkNumbers(numbers), numbers);
+    assert.doesNotThrow(() => checkNumbers(require('../src/data/store-numbers.json')));
     for (const bad of [null, { ...numbers, counted: 'today' }, { ...numbers, styles: [] }, { ...numbers, countries: [{ name: 'Serbia' }] }, { ...numbers, stats: [{ value: '1' }] }]) {
         assert.throws(() => checkNumbers(bad));
     }
