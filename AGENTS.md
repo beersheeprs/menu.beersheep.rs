@@ -20,7 +20,8 @@ API_ORIGIN/list  ─── fetch beer data (sectioned JSON)
         src/drinks.ejs     → dist/drinks/index.html   (garden tea, coffee, soft drinks, spirits; from src/data/drinks.json, not the API)
         src/birthday.ejs   → dist/bday/index.html     (garden birthday party, URL /bday/, from src/data/birthday.json; only while one is set; dist/birthday/ redirects there)
         src/recap.ejs      → dist/bday/recap/index.html ("our year in beer" stories, from src/data/recap.json; only for that birthday)
-        src/numbers.ejs    → dist/numbers/index.html  ("Garden in numbers", from src/data/numbers.json)
+        src/numbers.ejs    → dist/numbers/index.html  ("Garden in numbers", from src/data/numbers.json) and
+                                                    dist/store/numbers/index.html (the store's, from store-numbers.json)
         src/404.ejs        → dist/404.html        (custom error page, default locale only)
         src/beta.ejs       → dist/beta/index.html (design previews index; themes at /beta/<slug>/)
         (index/bottles/store/drinks rendered once per locale: en → dist/, sr → dist/sr/)
@@ -140,6 +141,7 @@ Priority order in `src/partials/snippet.ejs`:
 - Totals, top countries / breweries / styles and record beers since the garden opened (`src/numbers.ejs`, strings `numbers.*`), all year, both locales. Linked only from the garden pages' footer (`hasNumbers`; not the store or beta themes): no tab, nothing on the beer cards.
 - **Data:** `src/data/numbers.json`, recounted by the `birthday-stats` skill (`--write`); don't edit the numbers by hand. The page shows the `counted` date.
 - In `dist/sitemap.xml` (`lastmod` = `counted`). Link preview `og-numbers[-sr].png` from `design/og/make.py`, without numbers.
+- **Beer Store:** `/store/numbers/` (page type `storeNumbers`, strings `storeNumbers.*` + the shared `numbers.*`) is the same template with the store's venue, check-ins and `src/data/store-numbers.json`: the store is six years old but its history here starts 2026-10-07, so the copy says "lately": no start date, and never "since we opened" or all-time claims. Linked only from the store page's footer, no garden tabs, in the sitemap while `STORE_PUBLIC=true`, not built without the store page. Link preview `og-storenumbers[-sr].png`.
 - **Isolated:** a bad file or render failure logs `Numbers: …` and skips the page (and its links); CI fails on it.
 
 ## Untappd check-ins (garden and store footers)

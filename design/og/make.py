@@ -64,6 +64,21 @@ PAGES = {
             'where': 'Кнегиње Зорке 3, Врачар',
         },
     },
+    'storenumbers': {
+        'accent': b.AMBER,
+        'en': {
+            'kicker': 'BEER STORE',
+            'headline': ['Our shelves', 'in numbers'],
+            'sub': 'Beers · breweries · countries · styles',
+            'where': 'Balkanska 21, Belgrade',
+        },
+        'sr': {
+            'kicker': 'BEER STORE',
+            'headline': ['Наше полице', 'у бројкама'],
+            'sub': 'Пива · пиваре · земље · стилови',
+            'where': 'Балканска 21, Београд',
+        },
+    },
 }
 
 

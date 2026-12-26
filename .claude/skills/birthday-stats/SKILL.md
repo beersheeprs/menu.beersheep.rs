@@ -8,7 +8,9 @@ description: Recount the Beersheep Garden "year in numbers" (different beers, br
 The `/bday/` page shows "The year in numbers" from `stats` in `src/data/birthday.json`.
 The `/bday/recap/` cards come from `src/data/recap.json`, recounted by the same script.
 The all-year `/numbers/` page ("Garden in numbers") has its own copy in `src/data/numbers.json`:
-`--write` updates it always, birthday or not.
+`--write` updates it always, birthday or not. The Beer Store's `/store/numbers/` works the same, from
+`src/data/store-numbers.json`: every beer on the store menu since 2026-10-07 (when its history starts);
+a brewery without a country takes it from the beer's store section. Same dump, no extra reads.
 Entries with a `key` (`beers`, `breweries`, `countries`, `styles`) are counted by
 `count.mjs`; any other entry (e.g. kegs, from the user's own records) is left alone.
 
@@ -43,7 +45,7 @@ listings only start 2026-10-10.
 3. Show the user the digest, the recap cards and the values that changed (the script prints `before →
    after`), and any `!` warning (a tie for first place).
 4. With `--write`: run `npm test`, then (if asked to) commit `src/data/birthday.json`,
-   `src/data/recap.json` and `src/data/numbers.json` ("Birthday: recount (<date>)"). The pages pick them up on the next deploy.
+   `src/data/recap.json`, `src/data/numbers.json` and `src/data/store-numbers.json` ("Birthday: recount (<date>)"). The pages pick them up on the next deploy.
 
 ## Counting rules (in count.mjs)
 

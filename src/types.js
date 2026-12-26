@@ -184,7 +184,7 @@
  */
 
 /**
- * src/data/numbers.json: the "Garden in numbers" page (/numbers/).
+ * src/data/numbers.json (/numbers/) and store-numbers.json (/store/numbers/): the "in numbers" pages.
  * @typedef {Pick<Recap, 'counted' | 'countries' | 'breweries' | 'styles' | 'topRated' | 'strongest'> & { stats: BirthdayStat[] }} GardenNumbers
  */
 

@@ -545,11 +545,10 @@ function birthdayPlan(config, now = new Date()) {
 // "Our year in beer" (/bday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
 // party it was counted for (same `date` as the birthday).
 const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
-// "Garden in numbers" (/numbers/, linked from the garden footers): counted by hand-run dumps, like the recap
-const NUMBERS_FILE = path.join(__dirname, 'src/data/numbers.json');
+// "In numbers" pages (/numbers/, /store/numbers/, linked from each venue's footers): counted by hand-run dumps, like the recap
 
 /**
- * Checks src/data/numbers.json. Throws on a bad file.
+ * Checks src/data/numbers.json or store-numbers.json. Throws on a bad file.
  * @param {any} data
  * @returns {GardenNumbers}
  */
@@ -1105,19 +1104,21 @@ async function build() {
             recap = null;
         }
 
-        // "Garden in numbers": a bad file skips only that page and its footer links
-        /** @type {string | null} */
-        let numbersTemplate = null;
-        /** @type {GardenNumbers | null} */
-        let numbers = null;
-        try {
-            numbers = checkNumbers(JSON.parse(fs.readFileSync(NUMBERS_FILE, 'utf8')));
-            numbersTemplate = fs.readFileSync(path.join(__dirname, 'src/numbers.ejs'), 'utf8');
-            await addThumbnails([...numbers.topRated, ...numbers.strongest], distDir);
-        } catch (error) {
-            console.warn(`Numbers: ${error.message} — skipping the numbers page`);
-            numbers = null;
-        }
+        // "In numbers" pages of the garden and the store: a bad file skips only that page and its footer links
+        /** @type {(name: string) => Promise<GardenNumbers | null>} */
+        const readNumbers = async (name) => {
+            try {
+                const data = checkNumbers(JSON.parse(fs.readFileSync(path.join(__dirname, 'src/data', name), 'utf8')));
+                await addThumbnails([...data.topRated, ...data.strongest], distDir);
+                return data;
+            } catch (error) {
+                console.warn(`Numbers: ${name}: ${error.message} — skipping its page`);
+                return null;
+            }
+        };
+        const numbersTemplate = fs.readFileSync(path.join(__dirname, 'src/numbers.ejs'), 'utf8');
+        const numbers = await readNumbers('numbers.json');
+        const storeNumbers = storeSections ? await readNumbers('store-numbers.json') : null;
 
         /** @type {(template: string | null, data: Record<string, any> & { filename: string }) => Promise<string>} */
         const render = async (template, data) => {
@@ -1237,28 +1238,32 @@ async function build() {
 
             // Cards at the top of each page whose labels load eagerly with fetchpriority="high"
             const eagerImages = 3;
-            const common = { eagerImages, partials, keepReferrerJs, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, hasNumbers: !!numbers, checkinVenue: checkins?.venue || null,
+            const common = { eagerImages, partials, keepReferrerJs, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, hasNumbers: !!numbers, hasStoreNumbers: !!storeNumbers, checkinVenue: checkins?.venue || null,
                 // Garden pages show the banner while it is not over (the page's script handles the window)
                 birthday: birthday && !birthday.past ? localizeBirthday(birthday, code, t) : null };
 
             await writePages(outDir, common);
 
-            if (numbers) {
+            for (const { data, extra } of [
+                { data: numbers, extra: { pageType: 'numbers', pagePath: '/numbers/' } },
+                { data: storeNumbers, extra: { pageType: 'storeNumbers', pagePath: '/store/numbers/',
+                    venue: VENUES.store, otherVenue: VENUES.garden, checkinVenue: storeCheckins?.venue || null } },
+            ]) {
+                if (!data) continue;
                 try {
                     const numbersHtml = await render(numbersTemplate, {
                         ...common,
-                        numbers,
+                        ...extra,
+                        numbers: data,
                         counted: new Intl.DateTimeFormat(code === 'sr' ? 'sr-Cyrl-RS' : 'en-GB', {
                             day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-                        }).format(new Date(numbers.counted)),
-                        pageType: 'numbers',
-                        pagePath: '/numbers/',
+                        }).format(new Date(data.counted)),
                         filename: 'src/numbers.ejs',
                     });
-                    fs.mkdirSync(path.join(outDir, 'numbers'), { recursive: true });
-                    fs.writeFileSync(path.join(outDir, 'numbers', 'index.html'), numbersHtml);
+                    fs.mkdirSync(path.join(outDir, extra.pagePath), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, extra.pagePath, 'index.html'), numbersHtml);
                 } catch (error) {
-                    console.warn(`Numbers: rendering failed for "${code}" (${error.message}) — skipping`);
+                    console.warn(`Numbers: rendering ${extra.pagePath} failed for "${code}" (${error.message}) — skipping`);
                 }
             }
 
@@ -1400,10 +1405,12 @@ async function build() {
                 fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', entry + '</urlset>')
             );
         }
-        if (fs.existsSync(path.join(distDir, 'numbers', 'index.html'))) {
+        // The numbers pages; the store's only once the store is public
+        for (const page of ['numbers', ...(STORE_PUBLIC ? ['store/numbers'] : [])]) {
+            if (!fs.existsSync(path.join(distDir, page, 'index.html'))) continue;
             const sitemapPath = path.join(distDir, 'sitemap.xml');
             const entry =
-                '  <url>\n    <loc>https://menu.beersheep.rs/numbers/</loc>\n' +
+                `  <url>\n    <loc>https://menu.beersheep.rs/${page}/</loc>\n` +
                 '    <changefreq>monthly</changefreq>\n    <priority>0.4</priority>\n  </url>\n';
             fs.writeFileSync(
                 sitemapPath,
@@ -1423,6 +1430,7 @@ async function build() {
                     'https://menu.beersheep.rs/bottles/': gardenDate,
                     'https://menu.beersheep.rs/store/': storeUpdatedAt,
                     ...(numbers && { 'https://menu.beersheep.rs/numbers/': `${numbers.counted}T00:00:00.000Z` }),
+                    ...(storeNumbers && { 'https://menu.beersheep.rs/store/numbers/': `${storeNumbers.counted}T00:00:00.000Z` }),
                 })
             );
         }

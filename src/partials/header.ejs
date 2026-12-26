@@ -1,6 +1,6 @@
 <header>
     <% var hasBirthday = typeof birthday !== 'undefined' && birthday; %>
-    <h1><%= t(['bottles', 'store', 'drinks', 'numbers', 'birthday'].indexOf(pageType) >= 0 ? pageType + '.h1' : pageType === '404' ? 'notFound.h1' : 'taps.h1', hasBirthday ? birthday.vars : {}) %></h1>
+    <h1><%= t(['bottles', 'store', 'drinks', 'numbers', 'storeNumbers', 'birthday'].indexOf(pageType) >= 0 ? pageType + '.h1' : pageType === '404' ? 'notFound.h1' : 'taps.h1', hasBirthday ? birthday.vars : {}) %></h1>
     <%- include('nav') %>
     <% if (!theme) { %>
     <%# Light/dark switcher (applyColorScheme is defined in head.ejs; not on beta themes) %>

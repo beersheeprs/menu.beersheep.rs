@@ -18,7 +18,7 @@
     <div class="container">
         <%- include('partials/header', {pageType}) %>
         <main class="numbers-page">
-            <p class="numbers-lead"><%= t('numbers.lead') %></p>
+            <p class="numbers-lead"><%= t(pageType + '.lead') %><% if (pageType === 'storeNumbers') { %><br><a href="<%= base %>/store/"><%= t('storeNumbers.menu') %></a><% } %></p>
             <ul class="bday-stats-list">
                 <% numbers.stats.forEach(function(stat) { %>
                 <li><span class="bday-stat-value"><%= stat.value %></span><span class="bday-stat-label"><%= stat['label_' + lang] || stat.label %></span></li>
@@ -45,7 +45,7 @@
                     <h3 class="numbers-note"><%= t('numbers.' + group[0]) %></h3>
                     <ul class="numbers-beers">
                         <% group[1].forEach(function(beer) { var label = beer.image_thumb || beer.image_hd_url; %>
-                        <li><% if (label) { %><img src="<%= label %>" alt="" width="60" height="60" loading="lazy"><% } %><span><a href="https://untappd.com/b/beer/<%= beer.untappd_id %>" target="_blank" rel="noopener"><%= beer.name %></a><span><%= beer.brewery %></span></span> <b><%= beer.value %><%= group[2] %></b></li>
+                        <li><% if (label) { %><img src="<%= label %>" alt="" width="60" height="60" loading="lazy"><% } %><span><a href="https://untappd.com/b/beer/<%= beer.untappd_id %>" target="_blank" rel="noopener"><%= beer.name %></a><span><%= beer.brewery %></span></span> <b><%= group[0] === 'rated' ? beer.value.toFixed(2) : beer.value %><%= group[2] %></b></li>
                         <% }) %>
                     </ul>
                     <% }) %>

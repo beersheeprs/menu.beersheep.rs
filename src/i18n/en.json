@@ -67,6 +67,14 @@
         "strongest": "Strongest",
         "counted": "Counted from our menus on {counted}."
     },
+    "storeNumbers": {
+        "title": "Beersheep Beer Store in Numbers - Craft Beer, Belgrade",
+        "desc": "The beers, breweries, countries and styles on the shelves of Beersheep Beer Store in Belgrade lately, in numbers.",
+        "h1": "Beersheep Beer Store in Numbers",
+        "link": "The Beer Store in numbers",
+        "lead": "What's been on our shelves lately.",
+        "menu": "See what's in stock"
+    },
     "recap": {
         "title": "Beersheep Garden: our year in beer",
         "desc": "A year of Beersheep Garden in beer: countries, breweries, styles and a few records.",
