@@ -1239,6 +1239,13 @@ async function build() {
                 // Not indexed before the campaign starts
                 await writeBirthday(outDir, { ...common, hasRecap: recapWritten, isPublic: locale.public && birthday.announced });
             }
+            if (!birthday) {
+                // Off season: links from posts and calendars go to the menu instead of the 404
+                for (const page of ['bday', 'bday/recap', 'birthday', 'birthday/recap']) {
+                    fs.mkdirSync(path.join(outDir, page), { recursive: true });
+                    writeRedirect(path.join(outDir, page, 'index.html'), `${base}/`);
+                }
+            }
             // The page used to live at /bottles.html — keep old links and bookmarks working
             writeRedirect(path.join(outDir, 'bottles.html'), `${base}/bottles/`);
 
