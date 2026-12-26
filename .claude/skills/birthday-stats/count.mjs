@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Recounts the garden's year for the birthday pages from a dump of its scraper D1 (bsh-scrapper,
 // ../cf-scraper/apps/api): the "year in numbers" (src/data/birthday.json → stats) and the recap
-// cards (src/data/recap.json). See SKILL.md.
+// cards (src/data/recap.json), and for the "Garden in numbers" page (src/data/numbers.json). See SKILL.md.
 //
 //   node .claude/skills/birthday-stats/count.mjs --yes            # export production once, print the digest
 //   node .claude/skills/birthday-stats/count.mjs --from <dump>    # recount from a saved dump (no D1 reads)
-//   ... --write                                                    # also update birthday.json and recap.json
+//   ... --write                                                    # also update birthday.json, recap.json and numbers.json
 //
 // Production is only read: one export of the menu tables (~1 read per row: ~1.1k on 2026-12-02; no bot_users).
 
@@ -185,7 +185,20 @@ if (args.write) {
     }
     writeFileSync(file, JSON.stringify(config, null, 4) + '\n');
     writeRecap(config);
+    writeNumbers();
     console.error(changed ? `Updated ${changed} value(s) in src/data/birthday.json` : 'birthday.json already up to date');
+}
+
+/** numbers.json (/numbers/): everything since the opening, birthday or not; labels stay as they are */
+function writeNumbers() {
+    const { checkNumbers } = createRequire(import.meta.url)(join(ROOT, 'build.js'));
+    const file = join(ROOT, 'src/data/numbers.json');
+    const old = JSON.parse(readFileSync(file, 'utf8'));
+    const { countries, breweries, styles, topRated, strongest } = recap;
+    const stats = old.stats.map((s) => (s.key in numbers ? { ...s, value: numbers[s.key] } : s));
+    const next = checkNumbers({ counted, stats, countries, breweries, styles, topRated, strongest });
+    writeFileSync(file, JSON.stringify(next, null, 4) + '\n');
+    console.error(`Updated src/data/numbers.json (counted ${counted})`);
 }
 
 /** recap.json for the current birthday, checked with the build's own validator */

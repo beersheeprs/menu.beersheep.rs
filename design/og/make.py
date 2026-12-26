@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Link previews (og:image, 1200×630) of the store and drinks pages, EN + SR, as SVG for VectorCraft.
+"""Link previews (og:image, 1200×630) of the store, drinks and numbers pages, EN + SR, as SVG for VectorCraft.
 
 Same look as the birthday pictures (design/birthday/make.py: dark palette, BeerSheep logo, the
 sheep pattern), without the party. Writes og-<page>-<lang>.svg next to this file; open each in
@@ -46,6 +46,21 @@ PAGES = {
             'kicker': 'GARDEN',
             'headline': ['Кафа, чај', 'и жестина'],
             'sub': 'Ракија · џин · виски · рум',
+            'where': 'Кнегиње Зорке 3, Врачар',
+        },
+    },
+    'numbers': {
+        'accent': b.GREEN,
+        'en': {
+            'kicker': 'GARDEN',
+            'headline': ['The Garden', 'in numbers'],
+            'sub': 'Beers · breweries · countries · styles',
+            'where': 'Kneginje Zorke 3, Vračar',
+        },
+        'sr': {
+            'kicker': 'GARDEN',
+            'headline': ['Garden', 'у бројкама'],
+            'sub': 'Пива · пиваре · земље · стилови',
             'where': 'Кнегиње Зорке 3, Врачар',
         },
     },

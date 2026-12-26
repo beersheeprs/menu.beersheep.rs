@@ -68,6 +68,10 @@ jobs:
             echo "::error::Recap page was skipped"
             exit 1
           fi
+          if grep -q '^Numbers: ' build.log; then
+            echo "::error::Garden in numbers page was skipped"
+            exit 1
+          fi
           if grep -q '^New on tap: .*no "new" badges this build' build.log; then
             echo "::error::New-on-tap badges were skipped"
             exit 1
@@ -87,6 +91,7 @@ jobs:
                       sr/index.html sr/bottles/index.html sr/store/index.html sr/drinks/index.html \
                       bday/index.html bday/beersheep-garden-birthday.ics sr/bday/index.html \
                       bday/recap/index.html sr/bday/recap/index.html \
+                      numbers/index.html sr/numbers/index.html \
                       api/v1/taps.json api/v1/fridge.json api/v1/store.json api/v1/meta.json \
                       beta/index.html $beta; do
             test -s "dist/$page" || { echo "::error::dist/$page missing"; exit 1; }
@@ -96,7 +101,7 @@ jobs:
           css=$(grep -oE 'href="?/styles\.[0-9a-f]{8}\.css' dist/index.html | head -1 | sed -E 's/^href="?//')
           test -n "$css" && test -s "dist$css" || { echo "::error::hashed stylesheet missing (${css:-not linked})"; exit 1; }
           # Link previews have content-hashed names too, and they exist
-          for page in index.html store/index.html drinks/index.html bday/index.html sr/bday/index.html; do
+          for page in index.html store/index.html drinks/index.html numbers/index.html bday/index.html sr/bday/index.html; do
             og=$(grep -oE 'menu\.beersheep\.rs/[a-z-]+\.[0-9a-f]{8}\.png' "dist/$page" | head -1 | sed 's|^[^/]*||')
             test -n "$og" && test -s "dist$og" || { echo "::error::hashed link preview missing in dist/$page (${og:-not linked})"; exit 1; }
           done

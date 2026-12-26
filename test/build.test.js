@@ -360,6 +360,15 @@ test('recapPlan: only for its own birthday, rejects a bad file', () => {
     assert.throws(() => recapPlan({ ...recap, counted: null }, { date: recap.date }));
 });
 
+test('checkNumbers accepts src/data/numbers.json, rejects a bad file', () => {
+    const { checkNumbers } = require('../build');
+    const numbers = require('../src/data/numbers.json');
+    assert.equal(checkNumbers(numbers), numbers);
+    for (const bad of [null, { ...numbers, counted: 'today' }, { ...numbers, styles: [] }, { ...numbers, countries: [{ name: 'Serbia' }] }, { ...numbers, stats: [{ value: '1' }] }]) {
+        assert.throws(() => checkNumbers(bad));
+    }
+});
+
 test('onMenuIds reads Untappd IDs off the beer links', () => {
     const ids = onMenuIds([{ untappd_url: 'https://untappd.com/b/hoptopod/1561273' }], [{ untappd_url: null }, {}]);
     assert.deepEqual([...ids], [1561273]);

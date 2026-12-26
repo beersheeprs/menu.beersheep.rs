@@ -24,6 +24,7 @@ const icons = require('./src/icons');
 /** @typedef {import('./src/types').BirthdayPlan} BirthdayPlan */
 /** @typedef {import('./src/types').LocalizedBirthday} LocalizedBirthday */
 /** @typedef {import('./src/types').Recap} Recap */
+/** @typedef {import('./src/types').GardenNumbers} GardenNumbers */
 /** @typedef {import('./src/types').Venue} Venue */
 /** @typedef {import('./src/types').BetaTheme} BetaTheme */
 
@@ -544,6 +545,25 @@ function birthdayPlan(config, now = new Date()) {
 // "Our year in beer" (/bday/recap/): counted from a D1 dump by the birthday-stats skill. Only built for the
 // party it was counted for (same `date` as the birthday).
 const RECAP_FILE = path.join(__dirname, 'src/data/recap.json');
+// "Garden in numbers" (/numbers/, linked from the garden footers): counted by hand-run dumps, like the recap
+const NUMBERS_FILE = path.join(__dirname, 'src/data/numbers.json');
+
+/**
+ * Checks src/data/numbers.json. Throws on a bad file.
+ * @param {any} data
+ * @returns {GardenNumbers}
+ */
+function checkNumbers(data) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data?.counted || '')) throw new Error('counted must be "YYYY-MM-DD"');
+    for (const key of ['countries', 'breweries', 'styles', 'topRated', 'strongest']) {
+        if (!Array.isArray(data[key]) || !data[key].length || !data[key].every((/** @type {any} */ x) => x?.name && x.value > 0)) {
+            throw new Error(`${key} must be a list of names with positive values`);
+        }
+    }
+    if (!Array.isArray(data.stats) || !data.stats.every((/** @type {any} */ s) => s?.value && s.label)) throw new Error('stats must have values and labels');
+    return data;
+}
+
 const RECAP_LISTS = ['oldFriends', 'countries', 'breweries', 'styles', 'topRated', 'strongest'];
 
 /**
@@ -1085,6 +1105,20 @@ async function build() {
             recap = null;
         }
 
+        // "Garden in numbers": a bad file skips only that page and its footer links
+        /** @type {string | null} */
+        let numbersTemplate = null;
+        /** @type {GardenNumbers | null} */
+        let numbers = null;
+        try {
+            numbers = checkNumbers(JSON.parse(fs.readFileSync(NUMBERS_FILE, 'utf8')));
+            numbersTemplate = fs.readFileSync(path.join(__dirname, 'src/numbers.ejs'), 'utf8');
+            await addThumbnails([...numbers.topRated, ...numbers.strongest], distDir);
+        } catch (error) {
+            console.warn(`Numbers: ${error.message} — skipping the numbers page`);
+            numbers = null;
+        }
+
         /** @type {(template: string | null, data: Record<string, any> & { filename: string }) => Promise<string>} */
         const render = async (template, data) => {
             if (template == null) throw new Error(`no template for ${data.filename}`);
@@ -1203,11 +1237,30 @@ async function build() {
 
             // Cards at the top of each page whose labels load eagerly with fetchpriority="high"
             const eagerImages = 3;
-            const common = { eagerImages, partials, keepReferrerJs, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, checkinVenue: checkins?.venue || null,
+            const common = { eagerImages, partials, keepReferrerJs, icon: icons.icon, iconSprite: icons.sprite, t, localize, lang: code, base, locales, isPublic: locale.public, buildDate, environment, venue: VENUES.garden, otherVenue: storeSections ? VENUES.store : null, theme: null, colorScheme: COLOR_SCHEME, hasDrinks: !!drinksData, hasNumbers: !!numbers, checkinVenue: checkins?.venue || null,
                 // Garden pages show the banner while it is not over (the page's script handles the window)
                 birthday: birthday && !birthday.past ? localizeBirthday(birthday, code, t) : null };
 
             await writePages(outDir, common);
+
+            if (numbers) {
+                try {
+                    const numbersHtml = await render(numbersTemplate, {
+                        ...common,
+                        numbers,
+                        counted: new Intl.DateTimeFormat(code === 'sr' ? 'sr-Cyrl-RS' : 'en-GB', {
+                            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+                        }).format(new Date(numbers.counted)),
+                        pageType: 'numbers',
+                        pagePath: '/numbers/',
+                        filename: 'src/numbers.ejs',
+                    });
+                    fs.mkdirSync(path.join(outDir, 'numbers'), { recursive: true });
+                    fs.writeFileSync(path.join(outDir, 'numbers', 'index.html'), numbersHtml);
+                } catch (error) {
+                    console.warn(`Numbers: rendering failed for "${code}" (${error.message}) — skipping`);
+                }
+            }
 
             // Before the birthday page: it links to (and on a first visit redirects to) the recap only once it's written
             let recapWritten = false;
@@ -1241,9 +1294,11 @@ async function build() {
             }
             if (!birthday) {
                 // Off season: links from posts and calendars go to the menu instead of the 404
-                for (const page of ['bday', 'bday/recap', 'birthday', 'birthday/recap']) {
+                // (the recap's to the numbers page, which shows mostly the same)
+                const recapTarget = fs.existsSync(path.join(outDir, 'numbers', 'index.html')) ? '/numbers/' : '/';
+                for (const [page, target] of [['bday', '/'], ['bday/recap', recapTarget], ['birthday', '/'], ['birthday/recap', recapTarget]]) {
                     fs.mkdirSync(path.join(outDir, page), { recursive: true });
-                    writeRedirect(path.join(outDir, page, 'index.html'), `${base}/`);
+                    writeRedirect(path.join(outDir, page, 'index.html'), `${base}${target}`);
                 }
             }
             // The page used to live at /bottles.html — keep old links and bookmarks working
@@ -1345,6 +1400,16 @@ async function build() {
                 fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', entry + '</urlset>')
             );
         }
+        if (fs.existsSync(path.join(distDir, 'numbers', 'index.html'))) {
+            const sitemapPath = path.join(distDir, 'sitemap.xml');
+            const entry =
+                '  <url>\n    <loc>https://menu.beersheep.rs/numbers/</loc>\n' +
+                '    <changefreq>monthly</changefreq>\n    <priority>0.4</priority>\n  </url>\n';
+            fs.writeFileSync(
+                sitemapPath,
+                fs.readFileSync(sitemapPath, 'utf8').replace('</urlset>', entry + '</urlset>')
+            );
+        }
         // When each page's menu last changed: the Worker's Last-Modified for the feeds. Data handed to
         // the deploy (BEER_DATA, from the scraper right after a feed) is as new as this build.
         // The drinks and birthday pages are edited by hand: no date.
@@ -1357,6 +1422,7 @@ async function build() {
                     'https://menu.beersheep.rs/': gardenDate,
                     'https://menu.beersheep.rs/bottles/': gardenDate,
                     'https://menu.beersheep.rs/store/': storeUpdatedAt,
+                    ...(numbers && { 'https://menu.beersheep.rs/numbers/': `${numbers.counted}T00:00:00.000Z` }),
                 })
             );
         }
@@ -1397,6 +1463,7 @@ module.exports = {
     birthdayPlan,
     localizeBirthday,
     recapPlan,
+    checkNumbers,
     onMenuIds,
     birthdayIcs,
     birthdayGoogleUrl,

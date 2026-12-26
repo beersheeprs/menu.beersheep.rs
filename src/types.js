@@ -183,6 +183,11 @@
  * @property {RecapBeer[]} strongest
  */
 
+/**
+ * src/data/numbers.json: the "Garden in numbers" page (/numbers/).
+ * @typedef {Pick<Recap, 'counted' | 'countries' | 'breweries' | 'styles' | 'topRated' | 'strongest'> & { stats: BirthdayStat[] }} GardenNumbers
+ */
+
 /** @typedef {{ name: string, value: number }} RecapCount */
 
 /**

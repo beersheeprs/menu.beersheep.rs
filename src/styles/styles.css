@@ -1450,6 +1450,24 @@ header {
   }
 }
 
+/* "Garden in numbers" (/numbers/); the tiles are the birthday page's .bday-stats-list */
+.numbers-page { max-width: 960px; margin: 0 auto; }
+.numbers-lead { margin: 8px 0 20px; text-align: center; font-size: 1.1rem; color: var(--c-text); }
+.numbers-page .bday-stat-value { color: var(--c-accent); }
+.numbers-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 40px; }
+.numbers-note { margin-bottom: 14px; font-size: 0.95rem; font-weight: 400; color: var(--c-muted); }
+.numbers-rank, .numbers-beers { list-style: none; display: grid; gap: 14px; }
+.numbers-row { display: flex; justify-content: space-between; gap: 12px; }
+.numbers-row b { font-variant-numeric: tabular-nums; }
+.numbers-bar { display: block; height: 8px; margin-top: 5px; border-radius: 4px; background: var(--c-accent-bg); }
+.numbers-beers { margin-bottom: 20px; }
+.numbers-beers li { display: flex; align-items: center; gap: 14px; }
+.numbers-beers img { flex: none; object-fit: contain; border-radius: 10px; background: #fff; }
+.numbers-beers a { color: var(--c-ink); font-weight: 700; }
+.numbers-beers span span { display: block; font-size: 0.9rem; color: var(--c-muted); }
+.numbers-beers b { margin-left: auto; font-size: 1.3rem; color: var(--c-on-tap); white-space: nowrap; }
+.numbers-counted { margin: 28px 0; text-align: center; font-size: 0.9rem; color: var(--c-muted); }
+
 /* Garden birthday (src/data/birthday.json): banner on the garden menus + /bday/ page.
    Flag colours are fixed (they read on both palettes); everything else uses the --c-* variables. */
 :root {

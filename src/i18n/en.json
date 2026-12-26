@@ -52,6 +52,21 @@
         },
         "serving": "{volume} serving"
     },
+    "numbers": {
+        "title": "Beersheep Garden in Numbers - Craft Beer, Belgrade",
+        "desc": "How many beers, breweries, countries and styles Beersheep Garden in Vračar, Belgrade has had on tap and in the fridge.",
+        "h1": "Beersheep Garden in Numbers",
+        "link": "The Garden in numbers",
+        "lead": "Everything we've had on tap and in the fridge since we opened.",
+        "countries": "Countries",
+        "breweries": "Breweries",
+        "styles": "Styles",
+        "rankNote": "Top {n}, by number of different beers",
+        "records": "Record breakers",
+        "rated": "Highest Untappd rating",
+        "strongest": "Strongest",
+        "counted": "Counted from our menus on {counted}."
+    },
     "recap": {
         "title": "Beersheep Garden: our year in beer",
         "desc": "A year of Beersheep Garden in beer: countries, breweries, styles and a few records.",

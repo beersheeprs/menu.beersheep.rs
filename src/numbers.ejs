@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+
+<head>
+    <%# Must come first: browsers only look for the charset in the first 1024 bytes %>
+    <meta charset="utf-8">
+    <% if (process.env.NODE_ENV === 'production' && !theme) { %>
+        <%- partials.gtag %>
+        <%- partials.cftag %>
+    <% } %>
+    <link rel="stylesheet" href="<%= stylesHref %>" fetchpriority="high">
+    <%- include('partials/head', {pageType}) %>
+    <meta property="og:updated_time" content="<%= buildDate.toISOString() %>" />
+</head>
+
+<body<% if (!theme) { %> class="sheep-bg"<% } %>>
+    <%- iconSprite %>
+    <div class="container">
+        <%- include('partials/header', {pageType}) %>
+        <main class="numbers-page">
+            <p class="numbers-lead"><%= t('numbers.lead') %></p>
+            <ul class="bday-stats-list">
+                <% numbers.stats.forEach(function(stat) { %>
+                <li><span class="bday-stat-value"><%= stat.value %></span><span class="bday-stat-label"><%= stat['label_' + lang] || stat.label %></span></li>
+                <% }) %>
+            </ul>
+
+            <div class="numbers-ranks">
+                <% [['countries', localize.country], ['breweries'], ['styles']].forEach(function(group) {
+                    var list = numbers[group[0]], max = Math.max.apply(null, list.map(function(x) { return x.value; })); %>
+                <section aria-labelledby="numbers-<%= group[0] %>">
+                    <h2 class="section-header" id="numbers-<%= group[0] %>"><%= t('numbers.' + group[0]) %></h2>
+                    <p class="numbers-note"><%= t('numbers.rankNote', { n: list.length }) %></p>
+                    <ol class="numbers-rank">
+                        <% list.forEach(function(item) { %>
+                        <li><span class="numbers-row"><span><%= group[1] ? group[1](item.name) : item.name %></span> <b><%= item.value %></b></span><span class="numbers-bar" style="width:<%= Math.round(item.value / max * 100) %>%"></span></li>
+                        <% }) %>
+                    </ol>
+                </section>
+                <% }) %>
+
+                <section aria-labelledby="numbers-records">
+                    <h2 class="section-header" id="numbers-records"><%= t('numbers.records') %></h2>
+                    <% [['rated', numbers.topRated, '/5'], ['strongest', numbers.strongest, '%']].forEach(function(group) { %>
+                    <h3 class="numbers-note"><%= t('numbers.' + group[0]) %></h3>
+                    <ul class="numbers-beers">
+                        <% group[1].forEach(function(beer) { var label = beer.image_thumb || beer.image_hd_url; %>
+                        <li><% if (label) { %><img src="<%= label %>" alt="" width="60" height="60" loading="lazy"><% } %><span><a href="https://untappd.com/b/beer/<%= beer.untappd_id %>" target="_blank" rel="noopener"><%= beer.name %></a><span><%= beer.brewery %></span></span> <b><%= beer.value %><%= group[2] %></b></li>
+                        <% }) %>
+                    </ul>
+                    <% }) %>
+                </section>
+            </div>
+            <p class="numbers-counted"><%= t('numbers.counted', { counted: counted }) %></p>
+        </main>
+    </div>
+    <%- include('partials/footer') %>
+    <div style="display: none;"><%= buildDate.toUTCString() %></div>
+</body>
+
+</html>
