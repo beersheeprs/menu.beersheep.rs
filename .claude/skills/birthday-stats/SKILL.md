@@ -1,12 +1,14 @@
 ---
 name: birthday-stats
-description: Recount the Beersheep Garden "year in numbers" (different beers, breweries, countries, styles + fun facts) and the "Our year in beer" recap cards from a dump of the garden's scraper D1 (bsh-scrapper), and update the birthday page stats (src/data/birthday.json) and the recap (src/data/recap.json). Use when asked to recount, recalculate, refresh or update the birthday stats, numbers, recap or story cards, or for a digest of the garden's beers for the year.
+description: Recount the Beersheep Garden "year in numbers" (different beers, breweries, countries, styles + fun facts) and the "Our year in beer" recap cards from a dump of the garden's scraper D1 (bsh-scrapper), and update the birthday page stats (src/data/birthday.json) and the recap (src/data/recap.json). Also updates the "Garden in numbers" page (src/data/numbers.json). Use when asked to recount, recalculate, refresh or update the birthday stats, numbers, recap or story cards, or for a digest of the garden's beers for the year.
 ---
 
 # Birthday stats
 
 The `/bday/` page shows "The year in numbers" from `stats` in `src/data/birthday.json`.
 The `/bday/recap/` cards come from `src/data/recap.json`, recounted by the same script.
+The all-year `/numbers/` page ("Garden in numbers") has its own copy in `src/data/numbers.json`:
+`--write` updates it always, birthday or not.
 Entries with a `key` (`beers`, `breweries`, `countries`, `styles`) are counted by
 `count.mjs`; any other entry (e.g. kegs, from the user's own records) is left alone.
 
@@ -40,8 +42,8 @@ listings only start 2026-10-10.
    `--from` (e.g. after changing the rounding or the labels).
 3. Show the user the digest, the recap cards and the values that changed (the script prints `before →
    after`), and any `!` warning (a tie for first place).
-4. With `--write`: run `npm test`, then (if asked to) commit `src/data/birthday.json` and
-   `src/data/recap.json` ("Birthday: recount (<date>)"). The pages pick them up on the next deploy.
+4. With `--write`: run `npm test`, then (if asked to) commit `src/data/birthday.json`,
+   `src/data/recap.json` and `src/data/numbers.json` ("Birthday: recount (<date>)"). The pages pick them up on the next deploy.
 
 ## Counting rules (in count.mjs)
 

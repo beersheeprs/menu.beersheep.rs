@@ -21,6 +21,9 @@
         <% if (typeof otherVenue !== 'undefined' && otherVenue) { %>
         <p class="footer-venue"><%= t('footer.alsoVisit') %> <a href="<%= base %><%= otherVenue.path %>"><%= otherVenue.name %></a> · <%= t(otherVenue.addressKey) %></p>
         <% } %>
+        <% if (typeof hasNumbers !== 'undefined' && hasNumbers && pageType !== 'store' && pageType !== 'numbers') { %>
+        <p class="footer-venue"><a href="<%= base %>/numbers/"><%= t('numbers.link') %></a></p>
+        <% } %>
         <p><%- icon('beer') %> <%= t('footer.responsibly') %> <%- icon('beer') %></p>
         <!--! oh wow, you've made it to footer! none of free beers, sry :* -->
         <div class="soc-link">

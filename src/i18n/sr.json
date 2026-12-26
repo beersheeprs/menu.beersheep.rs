@@ -52,6 +52,21 @@
         },
         "serving": "Порција {volume}"
     },
+    "numbers": {
+        "title": "Beersheep Garden у бројкама – Крафт пиво, Београд",
+        "desc": "Колико је пива, пивара, земаља и стилова до сада прошло кроз Beersheep Garden на Врачару, Београд.",
+        "h1": "Beersheep Garden у бројкама",
+        "link": "Garden у бројкама",
+        "lead": "Све што смо точили и држали у фрижидеру откако смо отворили.",
+        "countries": "Земље",
+        "breweries": "Пиваре",
+        "styles": "Стилови",
+        "rankNote": "Првих {n}, по броју различитих пива",
+        "records": "Рекордери",
+        "rated": "Највиша оцена на Untappd-у",
+        "strongest": "Најјаче",
+        "counted": "Избројано са нашег менија ({counted})."
+    },
     "recap": {
         "title": "Beersheep Garden: наша година у пиву",
         "desc": "Година у Beersheep Garden кроз пиво: земље, пиваре, стилови и понеки рекорд.",

@@ -1,0 +1,124 @@
+{
+    "counted": "2026-12-25",
+    "stats": [
+        {
+            "key": "beers",
+            "value": "260+",
+            "label": "different beers",
+            "label_sr": "различитих пива"
+        },
+        {
+            "key": "breweries",
+            "value": "62",
+            "label": "breweries",
+            "label_sr": "пивара"
+        },
+        {
+            "key": "countries",
+            "value": "16",
+            "label": "countries",
+            "label_sr": "земаља"
+        },
+        {
+            "key": "styles",
+            "value": "85",
+            "label": "beer styles",
+            "label_sr": "пивских стилова"
+        }
+    ],
+    "countries": [
+        {
+            "name": "Serbia",
+            "value": 114
+        },
+        {
+            "name": "Belgium",
+            "value": 40
+        },
+        {
+            "name": "Germany",
+            "value": 27
+        },
+        {
+            "name": "Sweden",
+            "value": 23
+        },
+        {
+            "name": "United Kingdom",
+            "value": 20
+        }
+    ],
+    "breweries": [
+        {
+            "name": "Dogma Brewery",
+            "value": 37
+        },
+        {
+            "name": "Omnipollo",
+            "value": 20
+        },
+        {
+            "name": "MEHANIKA",
+            "value": 13
+        },
+        {
+            "name": "Vault City Brewing",
+            "value": 12
+        },
+        {
+            "name": "Sierra Nevada Brewing Co.",
+            "value": 11
+        },
+        {
+            "name": "Ravangrad Pivara",
+            "value": 11
+        }
+    ],
+    "styles": [
+        {
+            "name": "IPA",
+            "value": 77
+        },
+        {
+            "name": "Sour",
+            "value": 45
+        },
+        {
+            "name": "Stout",
+            "value": 28
+        },
+        {
+            "name": "Pale Ale",
+            "value": 19
+        },
+        {
+            "name": "Lager",
+            "value": 13
+        }
+    ],
+    "topRated": [
+        {
+            "untappd_id": 4680,
+            "name": "Trappist Westvleteren 12",
+            "brewery": "Brouwerij De Sint-Sixtusabdij van Westvleteren",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-4680_83267_hd.jpeg",
+            "value": 4.45
+        }
+    ],
+    "strongest": [
+        {
+            "untappd_id": 5313825,
+            "name": "DDF M*rs",
+            "brewery": "Vault City Brewing",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-5313825_0f0a9_hd.jpeg",
+            "value": 15.5
+        },
+        {
+            "untappd_id": 6561572,
+            "name": "Coffee Culture (Cellar Series)",
+            "brewery": "Põhjala",
+            "image_hd_url": "https://assets.untappd.com/site/beer_logos_hd/beer-6561572_6e2e9_hd.jpeg",
+            "value": 15.5
+        }
+    ]
+}
